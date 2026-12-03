@@ -8,7 +8,8 @@ const GROUPS = [
   { id: "struct", name: "Structural Engineering" },
   { id: "geo", name: "Geotechnical Engineering & Geology" },
   { id: "water", name: "Hydraulics & Water Resources" },
-  { id: "transpo", name: "Surveying & Transportation" },
+  { id: "survey", name: "Surveying & Geomatics" },
+  { id: "transpo", name: "Transportation & Highway Engineering" },
   { id: "constr", name: "Construction & Management" },
   { id: "env", name: "Environmental Engineering" },
   { id: "prof", name: "Professional Practice" },
@@ -18,7 +19,7 @@ const GROUPS = [
 // Groups for the original subjects
 const GROUP_OF = {
   math: "basic", statics: "engsci", dynamics: "engsci", strength: "engsci", structural: "struct", rcd: "struct",
-  steel: "struct", fluids: "water", geotech: "geo", surveying: "transpo", transpo: "transpo", hydro: "water",
+  steel: "struct", fluids: "water", geotech: "geo", surveying: "survey", transpo: "transpo", hydro: "water",
   construction: "constr", env: "env",
 };
 SUBJECTS.forEach((s) => { s.group = GROUP_OF[s.id]; });
@@ -337,7 +338,7 @@ SUBJECTS.push(
     ],
   },
   {
-    id: "geomatics", group: "transpo", name: "Geomatics: GNSS, Photogrammetry & GIS", icon: "🛰", color: "#15803d",
+    id: "geomatics", group: "survey", name: "Geomatics: GNSS, Photogrammetry & GIS", icon: "🛰", color: "#15803d",
     desc: "Modern surveying: datums, projections, GNSS, total stations, drones, remote sensing and GIS.",
     topics: ["Geodesy & datums (PRS92, WGS84)", "Map projections (UTM, PTM)", "GNSS/GPS surveying", "Total station & EDM", "Aerial photogrammetry", "Drone (UAV) mapping", "Remote sensing", "GIS data models & analysis", "LiDAR"],
     notes: [

@@ -11,6 +11,11 @@
   ];
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "tracker"];
   let period = "today", timer = null;
+  // SHA-256 of the 6-digit admin code (the code itself is not stored in the app).
+  const ADMIN_HASH = "e1b42516ad67fbbed528a7756b8bc4284e0a19439b205f2795f08526acd42533";
+  const unlocked = () => sessionStorage.getItem("civilhub:admin") === ADMIN_HASH && !!ADMIN_HASH;
+  const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  let wrong = 0, waitUntil = 0;
 
   const startParam = (p) => {
     if (p === "all") return "";
@@ -40,7 +45,12 @@
       : `<p class="muted">${t("No visits in this period yet.", "Wala pang bisita sa panahong ito.")}</p>`;
   };
 
-  views.admin = () => `<h1>🛠 Admin</h1>
+  const lockView = () => `<h1>🔒 Admin</h1>
+    <form class="card adm-lock" id="admLock"><label for="admPin">${t("Enter the 6-digit admin code", "Ilagay ang 6-digit admin code")}</label>
+      <input id="admPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+      <button class="btn" type="submit">${t("Unlock", "Buksan")}</button><p class="meta" id="admMsg"></p></form>`;
+
+  views.admin = () => !unlocked() ? lockView() : `<h1>🛠 Admin <button class="btn ghost adm-out" id="admOut">${t("Lock", "I-lock")}</button></h1>
     <p class="muted">${t("Visitor counts for CivilHub (anonymous, from GoatCounter). Updates every minute; new visits can take a few minutes to appear.", "Bilang ng bisita ng CivilHub (anonymous, mula sa GoatCounter). Nag-a-update kada minuto; ilang minuto bago lumabas ang bagong bisita.")}</p>
     <div class="adm-tabs">${PERIODS.map(([k, en, fil]) => `<button class="btn ${k === period ? "" : "ghost"}" data-per="${k}">${t(en, fil)}</button>`).join("")}</div>
     <div class="adm-big card"><div><span id="admTotal">…</span><small>${t("visitors", "bisita")}</small></div><div class="muted" id="admUpd"></div></div>
@@ -50,6 +60,23 @@
 
   EXTRA_INIT.admin = () => {
     clearInterval(timer);
+    const form = $("#admLock");
+    if (form) {
+      const pin = $("#admPin"), msg = $("#admMsg");
+      pin.focus();
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        if (Date.now() < waitUntil) { msg.textContent = t("Too many tries. Wait a moment.", "Sobrang daming mali. Maghintay sandali."); return; }
+        const h = await sha256(pin.value.trim());
+        if (ADMIN_HASH && h === ADMIN_HASH) { sessionStorage.setItem("civilhub:admin", h); wrong = 0; route(); return; }
+        wrong++; pin.value = "";
+        if (wrong >= 3) waitUntil = Date.now() + 30000 * (wrong - 2);
+        msg.textContent = t("Wrong code.", "Maling code.");
+      };
+      return;
+    }
+    const out = $("#admOut");
+    if (out) out.onclick = () => { sessionStorage.removeItem("civilhub:admin"); route(); };
     const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
     const disabledMsg = `<p class="adm-warn">${t("Turn on the public counter first: GoatCounter → <b>Settings</b> → tick <b>Allow adding visitor counts on your website</b> → <b>Save</b>.",
       "I-on muna ang public counter: GoatCounter → <b>Settings</b> → i-check ang <b>Allow adding visitor counts on your website</b> → <b>Save</b>.")}</p>`;

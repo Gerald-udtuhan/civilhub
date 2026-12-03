@@ -406,3 +406,6 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
 .adm-bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
 .adm-warn { border-left: 4px solid #f59e0b; padding: 8px 12px; background: rgba(245, 158, 11, .1); border-radius: 6px; }
 @media (max-width: 600px) { .adm-row { grid-template-columns: minmax(0, 7rem) 1fr auto; } }
+.adm-lock { display: grid; gap: 10px; max-width: 320px; }
+.adm-lock input { font: 600 1.4rem/1 ui-monospace, monospace; letter-spacing: .4em; text-align: center; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card, transparent); color: inherit; }
+.adm-out { float: right; font-size: .8rem; }

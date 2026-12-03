@@ -238,7 +238,7 @@ CALCS.push(
 
 // ---------- how to install (phone, tablet, desktop) ----------
 views.install = () => {
-  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), android = /android/i.test(ua);
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), android = /android/i.test(ua), opera = /OPR\/|OPX\/|OPT\/|Opera/.test(ua);
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const secure = window.isSecureContext && "serviceWorker" in navigator;
   const step = (icon, title, list, here) => `<section class="card install-step${here ? " here" : ""}"><h3>${icon} ${title}${here ? ` <span class="pill">${t("your device", "device mo")}</span>` : ""}</h3>
@@ -251,7 +251,11 @@ views.install = () => {
       <p class="meta hidden" id="installHelp"></p>` : ""}</div>
     ${step("🤖", "Android (Chrome)", [t("Open CivilHub in Chrome.", "Buksan ang CivilHub sa Chrome."),
       t("Tap <b>Install</b> in the top bar, or the ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>.", "Pindutin ang <b>Install</b> sa itaas, o ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>."),
-      t("Open it once while online so every page is saved. After that it works offline.", "Buksan ito minsan habang may internet para ma-save lahat. Pagkatapos, gagana na offline.")], android)}
+      t("Open it once while online so every page is saved. After that it works offline.", "Buksan ito minsan habang may internet para ma-save lahat. Pagkatapos, gagana na offline.")], android && !opera)}
+    ${step("🎮", t("Phone with Opera / Opera GX", "Phone na Opera / Opera GX"), [t("Open CivilHub in Opera GX.", "Buksan ang CivilHub sa Opera GX."),
+      t("Tap the <b>menu</b> button (the GX / ☰ icon at the bottom, or ⋮ at the top) → <b>Add to…</b> → <b>Home screen</b> (or <b>Add to Home screen</b>) → <b>Add</b>.", "Pindutin ang <b>menu</b> (ang GX / ☰ icon sa ibaba, o ⋮ sa itaas) → <b>Add to…</b> → <b>Home screen</b> (o <b>Add to Home screen</b>) → <b>Add</b>."),
+      t("If you cannot find it, copy the link, open it in <b>Chrome</b> and tap <b>Install app</b>. Chrome gives the best offline app.", "Kung hindi mo makita, kopyahin ang link, buksan sa <b>Chrome</b> at pindutin ang <b>Install app</b>. Sa Chrome pinakamaayos ang offline app."),
+      t("Open it from the home screen once while online.", "Buksan ito sa home screen minsan habang may internet.")], opera && (android || ios))}
     ${step("🍎", "iPhone / iPad (Safari)", [t("Open CivilHub in <b>Safari</b> (not inside Facebook or Messenger).", "Buksan ang CivilHub sa <b>Safari</b> (hindi sa loob ng Facebook o Messenger)."),
       t("Tap the <b>Share</b> button (□↑) → <b>Add to Home Screen</b> → <b>Add</b>.", "Pindutin ang <b>Share</b> (□↑) → <b>Add to Home Screen</b> → <b>Add</b>."),
       t("Open it from the home screen once while online.", "Buksan ito sa home screen minsan habang may internet.")], ios)}
@@ -273,7 +277,7 @@ EXTRA_INIT.install = async () => {
   } catch { st.textContent = t("Offline mode not ready yet.", "Hindi pa handa ang offline mode."); }
   const b = $("#installNow"), help = $("#installHelp");
   if (!b) return;
-  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), edge = /Edg\//.test(ua), android = /android/i.test(ua);
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), edge = /Edg\//.test(ua), android = /android/i.test(ua), opera = /OPR\/|OPX\/|OPT\/|Opera/.test(ua);
   b.onclick = async () => {
     if (installEvent) {
       installEvent.prompt();
@@ -283,7 +287,8 @@ EXTRA_INIT.install = async () => {
       return;
     }
     // The browser did not offer its install prompt (already installed, or this browser installs from its own menu).
-    help.innerHTML = ios ? t("Tap the <b>Share</b> button (□↑) → <b>Add to Home Screen</b>.", "Pindutin ang <b>Share</b> (□↑) → <b>Add to Home Screen</b>.")
+    help.innerHTML = opera && (android || ios) ? t("In Opera GX: tap the <b>menu</b> (GX / ☰ at the bottom, or ⋮) → <b>Add to…</b> → <b>Home screen</b>. Not there? Open the link in <b>Chrome</b> → <b>Install app</b>.", "Sa Opera GX: pindutin ang <b>menu</b> (GX / ☰ sa ibaba, o ⋮) → <b>Add to…</b> → <b>Home screen</b>. Wala? Buksan ang link sa <b>Chrome</b> → <b>Install app</b>.")
+      : ios ? t("Tap the <b>Share</b> button (□↑) → <b>Add to Home Screen</b>.", "Pindutin ang <b>Share</b> (□↑) → <b>Add to Home Screen</b>.")
       : android ? t("Tap the <b>⋮</b> menu (top right) → <b>Install app</b> or <b>Add to Home screen</b>.", "Pindutin ang <b>⋮</b> menu (kanang itaas) → <b>Install app</b> o <b>Add to Home screen</b>.")
       : edge ? t("In Edge: click <b>⋯</b> at the right end of the address bar → <b>Apps</b> → <b>Install this site as an app</b>. If CivilHub is already installed, it shows <b>Open in app</b> instead.",
                  "Sa Edge: i-click ang <b>⋯</b> sa kanang dulo ng address bar → <b>Apps</b> → <b>Install this site as an app</b>. Kung naka-install na, <b>Open in app</b> ang lalabas.")
