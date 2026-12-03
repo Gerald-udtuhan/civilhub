@@ -145,7 +145,7 @@
   .ckey { height: 46px; font-size: 1.1rem; }
   .krow.small .ckey { height: 34px; }
   .lcd-res { font-size: 1.9rem; }
-  .calc-side { min-width: 0; width: 100%; }
+  .calc-side { min-width: 0; width: 100%; flex: 1 1 100%; }   /* always below the calculator, never squeezed beside it */
 
   /* save bar + tools: one swipeable row instead of many wrapped rows */
   .page-bar { padding: 10px; }
@@ -169,8 +169,18 @@
   }
   .tblock { font-size: 22px; max-width: calc(100% - 48px); }
 
-  /* symbol bar: one swipeable row on phones */
-  .symbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .symbar::-webkit-scrollbar { display: none; }
-  .vkey { flex-shrink: 0; height: 36px; }
+  /* symbol bar: two even rows, every symbol visible (no hidden swiping) */
+  .symbar { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+  .vkey { min-width: 0; height: 34px; padding: 0; font-size: .95rem; }
+
+  /* save bar and paper tools: wrap so every button shows */
+  .page-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow: visible; }
+  .paper-tools { flex-wrap: wrap; overflow: visible; gap: 6px; }
+  .page-actions > *, .paper-tools > * { white-space: nowrap; }
+  .page-actions .tool, .page-actions .btn { width: 100%; text-align: center; }
+  /* icons only on phones so the tools fit one row (labels show as tooltips) */
+  .paper-tools { flex-wrap: nowrap; justify-content: space-between; }
+  .paper-tools .tlbl { display: none; }
+  .paper-tools .tool { padding: 7px 10px; font-size: 1.05rem; }
+  .inks { padding: 0 2px; gap: 5px; }
 }

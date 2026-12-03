@@ -508,16 +508,16 @@ function scratchView() {
     <div class="card hist-box hidden" id="histBox"></div>
     <div class="paper-head">
     <div class="paper-tools">
-      <button class="tool on" data-mode="text">✏️ Add text</button>
-      <button class="tool" data-mode="pen">🖊 Pen</button>
-      <button class="tool" data-mode="eraser">🧽 Eraser</button>
+      <button class="tool on" data-mode="text" title="Add text">✏️<span class="tlbl"> Add text</span></button>
+      <button class="tool" data-mode="pen" title="Pen">🖊<span class="tlbl"> Pen</span></button>
+      <button class="tool" data-mode="eraser" title="Eraser">🧽<span class="tlbl"> Eraser</span></button>
       <span class="inks">
         <button class="ink on" data-ink="#1e3a8a" style="background:#1e3a8a" title="Blue ink"></button>
         <button class="ink" data-ink="#111827" style="background:#111827" title="Black ink"></button>
         <button class="ink" data-ink="#b91c1c" style="background:#b91c1c" title="Red ink"></button>
       </span>
-      <button class="tool" id="typeBtn">⌨ ${t("Type", "Mag-type")}</button>
-      <button class="tool danger" id="clearPaper">🗑 Clear page</button>
+      <button class="tool" id="typeBtn" title="${t("Type", "Mag-type")}">⌨<span class="tlbl"> ${t("Type", "Mag-type")}</span></button>
+      <button class="tool danger" id="clearPaper" title="Clear page">🗑<span class="tlbl"> Clear page</span></button>
     </div>
     ${symbarHTML()}
     </div>
