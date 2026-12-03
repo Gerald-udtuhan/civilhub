@@ -23,7 +23,7 @@
     const parts = location.hash.slice(1).split("?")[0].split("/").slice(0, 2)
       .map((s) => s.split("~")[0].replace(/[^\w-]/g, "")).filter(Boolean);
     const path = "/" + (parts.join("/") || "home");
-    if (path === last) return;
+    if (path === last || path === "/admin") return;
     last = path;
     const q = new URLSearchParams({
       p: path,
