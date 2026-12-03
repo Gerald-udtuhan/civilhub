@@ -428,3 +428,6 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
 .cx-n { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; white-space: nowrap; }
 .cx-n input, #mkN, #mkTT { width: 90px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
 .cx-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adm-upd { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+.adm-upd li { border-left: 3px solid var(--accent); padding: 2px 0 2px 10px; }
+.adm-upd .pill { font-weight: 700; }

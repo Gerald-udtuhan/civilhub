@@ -10,6 +10,20 @@
     ["all", "All time", "Lahat"],
   ];
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "tracker"];
+  // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
+  const UPDATES = [
+    ["v47", "2026-12-04", "Admin: update history and the app version on this device.", "Admin: update history at ang version ng app sa device na ito."],
+    ["v46", "2026-12-04", "Custom Quiz and Mock Exam: choose subjects, topics, number of items and time. Admin opens on Last 7 days.", "Custom Quiz at Mock Exam: pumili ng subjects, topics, bilang ng items at oras. Last 7 days na ang default ng Admin."],
+    ["v45", "2026-12-04", "Highway Engineering and Transportation Engineering are now separate subjects. Saved progress moved automatically.", "Magkahiwalay na subject na ang Highway Engineering at Transportation Engineering. Kusang nailipat ang saved progress."],
+    ["v44", "2026-12-04", "Surveying & Geomatics has its own group. Opera GX install steps. Admin locked with a 6-digit code.", "May sariling grupo na ang Surveying & Geomatics. Opera GX install steps. Naka-lock ang Admin sa 6-digit code."],
+    ["v43", "2026-12-04", "Hidden Admin page with visitor counts (tap the logo 5 times).", "Nakatagong Admin page na may bilang ng bisita (i-tap ang logo nang 5 beses)."],
+    ["v42", "2026-12-04", "Anonymous visit counter (GoatCounter, no cookies).", "Anonymous na visit counter (GoatCounter, walang cookies)."],
+    ["v41", "2026-12-03", "Surveying, Highway and Transportation: 23 topics, 115 quiz questions, 39 formulas, 6 worked examples, 4 calculators.", "Surveying, Highway at Transportation: 23 topics, 115 tanong, 39 formulas, 6 worked examples, 4 calculators."],
+    ["v40", "2026-12-03", "Install page: always-visible Install button with steps for each browser.", "Install page: laging nakikitang Install button at steps para sa bawat browser."],
+    ["v39", "2026-12-03", "“Update now / Later” popup when a new version is ready.", "May popup na “I-update ngayon / Mamaya” kapag may bagong version."],
+    ["v37", "2026-12-03", "Phone layout fixes: calculator, paper tools, formulas and dropdowns.", "Ayos sa phone: calculator, paper tools, formulas at dropdowns."],
+    ["v32", "2026-12-03", "First public release: offline study app for CE students.", "Unang release: offline study app para sa CE students."],
+  ];
   let period = "week", timer = null;
   // SHA-256 of the 6-digit admin code (the code itself is not stored in the app).
   const ADMIN_HASH = "e1b42516ad67fbbed528a7756b8bc4284e0a19439b205f2795f08526acd42533";
@@ -58,6 +72,9 @@
     ${period === "today" ? `<p class="meta">${t("“Today” uses Philippine time. If it shows 0 early in the day, set GoatCounter → Settings → Timezone to Asia/Manila.", "Philippine time ang “Ngayong araw”. Kung 0 ito sa umaga, gawing Asia/Manila ang GoatCounter → Settings → Timezone.")}</p>` : ""}
     <section class="card"><h3>📄 ${t("Pages", "Mga page")}</h3><div id="admPages">…</div></section>
     <section class="card"><h3>📚 ${t("Subjects opened", "Mga subject na binuksan")}</h3><div id="admSubj"><button class="btn ghost" id="admLoadSubj">${t("Load subject counts", "Ipakita ang bilang kada subject")}</button></div></section>
+    <section class="card"><h3>🕘 ${t("Update history", "Update history")}</h3>
+      <p class="meta">${t("Latest published", "Pinakabagong release")}: <b>${UPDATES[0][0]}</b> · ${t("On this device", "Sa device na ito")}: <b id="admVer">…</b></p>
+      <ol class="adm-upd">${UPDATES.map(([v, d, en, fil]) => `<li><span class="pill">${v}</span> <span class="meta">${d}</span><div>${esc(t(en, fil))}</div></li>`).join("")}</ol></section>
     <p><a class="btn ghost" href="${GC}" target="_blank" rel="noopener">${t("Open full GoatCounter dashboard ↗", "Buksan ang buong GoatCounter dashboard ↗")}</a></p>`;
 
   EXTRA_INIT.admin = () => {
@@ -77,6 +94,7 @@
       };
       return;
     }
+    if ("caches" in window) caches.keys().then((k) => { const v = k.map((x) => (x.match(/v\d+$/) || [])[0]).filter(Boolean).sort((a, b) => +b.slice(1) - +a.slice(1))[0]; const el = $("#admVer"); if (el) el.textContent = v || "—"; }).catch(() => {});
     const out = $("#admOut");
     if (out) out.onclick = () => { sessionStorage.removeItem("civilhub:admin"); route(); };
     const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
