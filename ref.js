@@ -247,7 +247,8 @@ views.install = () => {
     <p>${installed ? t("✔ You are using the installed app.", "✔ Naka-install na ang app na gamit mo.")
       : t("Install once, then open it like a normal app — no Wi-Fi or data needed.", "I-install nang isang beses, tapos buksan na parang normal na app — kahit walang Wi-Fi o data.")}</p>
     <div class="card"><b>${t("Offline status", "Offline status")}:</b> <span id="offState">${secure ? t("checking…", "tinitingnan…") : t("⚠ Open CivilHub from its https:// address to enable offline mode and installing.", "⚠ Buksan ang CivilHub sa https:// address nito para gumana ang offline at install.")}</span>
-      ${secure ? `<br><button class="btn" id="installNow" hidden>⬇ ${t("Install now", "I-install ngayon")}</button>` : ""}</div>
+      ${secure && !installed ? `<br><button class="btn install-big" id="installNow">⬇ ${t("Install CivilHub", "I-install ang CivilHub")}</button>
+      <p class="meta hidden" id="installHelp"></p>` : ""}</div>
     ${step("🤖", "Android (Chrome)", [t("Open CivilHub in Chrome.", "Buksan ang CivilHub sa Chrome."),
       t("Tap <b>Install</b> in the top bar, or the ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>.", "Pindutin ang <b>Install</b> sa itaas, o ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>."),
       t("Open it once while online so every page is saved. After that it works offline.", "Buksan ito minsan habang may internet para ma-save lahat. Pagkatapos, gagana na offline.")], android)}
@@ -259,7 +260,7 @@ views.install = () => {
       t("It opens in its own window and appears in the Start menu / Applications.", "Bubukas ito sa sariling window at lalabas sa Start menu / Applications.")], !ios && !android)}
     <section class="card"><h3>💡 ${t("Good to know", "Dapat malaman")}</h3><ul>
       <li>${t("Your notes, grades and saved pages stay on this device. Use <a href=\"#mynotes\">My Notes → Backup</a> to move them to another device.", "Nasa device na ito ang notes, grades at saved pages mo. Gamitin ang <a href=\"#mynotes\">My Notes → Backup</a> para ilipat sa ibang device.")}</li>
-      <li>${t("When you go online, CivilHub updates itself in the background.", "Kapag nag-online ka, kusang mag-a-update ang CivilHub.")}</li>
+      <li>${t("When a new version is ready, a popup asks you to “Update now” or “Later”.", "Kapag may bagong version, may popup na magtatanong: “I-update ngayon” o “Mamaya”.")}</li>
       <li>${t("Only links to outside sites (like MIT OCW) need the internet.", "Ang mga link lang papunta sa ibang website (gaya ng MIT OCW) ang kailangan ng internet.")}</li></ul></section>`;
 };
 EXTRA_INIT.install = async () => {
@@ -269,6 +270,25 @@ EXTRA_INIT.install = async () => {
     const keys = await caches.keys(), c = keys.length ? await caches.open(keys[0]) : null, n = c ? (await c.keys()).length : 0;
     st.textContent = n ? t(`✔ Ready offline — ${n} app files saved on this device.`, `✔ Handa na offline — ${n} app files naka-save sa device na ito.`) : t("Saving files… keep this page open for a moment.", "Sine-save pa… hintayin sandali.");
   } catch { st.textContent = t("Offline mode not ready yet.", "Hindi pa handa ang offline mode."); }
-  const b = $("#installNow");
-  if (b && installEvent) { b.hidden = false; b.onclick = () => $("#installBtn").click(); }
-};
+  const b = $("#installNow"), help = $("#installHelp");
+  if (!b) return;
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), edge = /Edg\//.test(ua), android = /android/i.test(ua);
+  b.onclick = async () => {
+    if (installEvent) {
+      installEvent.prompt();
+      const choice = await installEvent.userChoice;
+      installEvent = null; $("#installBtn").hidden = true;
+      if (choice.outcome === "accepted") { b.disabled = true; b.textContent = t("✔ Installed", "✔ Na-install na"); }
+      return;
+    }
+    // The browser did not offer its install prompt (already installed, or this browser installs from its own menu).
+    help.innerHTML = ios ? t("Tap the <b>Share</b> button (□↑) → <b>Add to Home Screen</b>.", "Pindutin ang <b>Share</b> (□↑) → <b>Add to Home Screen</b>.")
+      : android ? t("Tap the <b>⋮</b> menu (top right) → <b>Install app</b> or <b>Add to Home screen</b>.", "Pindutin ang <b>⋮</b> menu (kanang itaas) → <b>Install app</b> o <b>Add to Home screen</b>.")
+      : edge ? t("In Edge: click <b>⋯</b> at the right end of the address bar → <b>Apps</b> → <b>Install this site as an app</b>. If CivilHub is already installed, it shows <b>Open in app</b> instead.",
+                 "Sa Edge: i-click ang <b>⋯</b> sa kanang dulo ng address bar → <b>Apps</b> → <b>Install this site as an app</b>. Kung naka-install na, <b>Open in app</b> ang lalabas.")
+      : t("In Chrome: click <b>⋮</b> at the right end of the address bar → <b>Cast, save and share</b> → <b>Install page as app</b> (or <b>Install CivilHub</b>).",
+          "Sa Chrome: i-click ang <b>⋮</b> sa kanang dulo ng address bar → <b>Cast, save and share</b> → <b>Install page as app</b> (o <b>Install CivilHub</b>).");
+    help.classList.remove("hidden");
+  };
+  // The install prompt can arrive after this page opened.
+  window.addEventListener("beforeinstallprompt", () => help && help.classList.add("hidden"));};
