@@ -738,7 +738,15 @@ $("#installBtn").onclick = async () => {
     installEvent = null; syncInstallBtn();
     return;
   }
-  showA2hsSheet();   // browser has no install prompt (iPhone, Opera, in-app browsers): show the steps
+  // No install prompt in this browser. On Android, jump straight to Chrome, which installs with one tap.
+  const ua = navigator.userAgent, android = /android/i.test(ua), chrome = /Chrome\//.test(ua) && !/OPR\/|OPX\/|OPT\/|SamsungBrowser|EdgA|FBAN|FBAV|Instagram|; wv\)/.test(ua);
+  if (android && !chrome) {
+    const page = location.href.split("#")[0].replace(/^https?:\/\//, "");
+    toast(t("Opening Chrome… tap “📲 Add to Home” there to install.", "Binubuksan ang Chrome… pindutin doon ang “📲 Add to Home” para ma-install."), 4000);
+    location.href = "intent://" + page + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(location.href) + ";end";
+    return;
+  }
+  showA2hsSheet();   // iPhone/iPad or desktop without a prompt: Apple allows no install button, so show the 2 taps
 };
 window.addEventListener("appinstalled", () => { a2hsDone = true; syncInstallBtn(); toast(t("✔ CivilHub installed! Open it from your home screen.", "✔ Na-install na ang CivilHub! Buksan sa home screen."), 4000); });
 

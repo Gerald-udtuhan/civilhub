@@ -12,6 +12,7 @@
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v49", "2026-12-04", "Android: “📲 Add to Home” in Opera GX and other browsers opens Chrome to install in one tap.", "Android: ang “📲 Add to Home” sa Opera GX at ibang browser ay nagbubukas ng Chrome para ma-install sa isang tap."],
     ["v48", "2026-12-04", "Phone: “📲 Add to Home” button in the header with steps for each browser.", "Phone: “📲 Add to Home” button sa header na may steps para sa bawat browser."],
     ["v47", "2026-12-04", "Admin: update history and the app version on this device.", "Admin: update history at ang version ng app sa device na ito."],
     ["v46", "2026-12-04", "Custom Quiz and Mock Exam: choose subjects, topics, number of items and time. Admin opens on Last 7 days.", "Custom Quiz at Mock Exam: pumili ng subjects, topics, bilang ng items at oras. Last 7 days na ang default ng Admin."],
