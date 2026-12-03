@@ -25,6 +25,10 @@
     return v.reduce((n, tp) => n + ((cnt[id] && cnt[id][tp]) || 0), 0);
   };
 
+  const refreshers = {};
+  window.customGet = () => JSON.parse(JSON.stringify(sel));
+  window.customSet = (obj) => { sel = obj && typeof obj === "object" ? obj : {}; save(); Object.values(refreshers).forEach((f) => f()); };
+
   window.customPool = () => QUIZ.map((q, i) => i).filter((i) => {
     const q = QUIZ[i], v = sel[q.s];
     return v === null || (Array.isArray(v) && q.t && v.includes(q.t));
@@ -115,6 +119,7 @@
       $$(".cx-subj", list).forEach((r) => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
       $$("[data-grp]", list).forEach((g) => { g.hidden = !$$(".cx-subj", g).some((r) => !r.hidden); });
     };
+    refreshers[p] = () => { if (!document.body.contains(list)) { delete refreshers[p]; return; } list.innerHTML = listHTML(); summary(); };
     summary();
   };
 })();
