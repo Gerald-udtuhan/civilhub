@@ -689,14 +689,58 @@ drawNet();
 // Install button (Android / desktop Chrome & Edge)
 let installEvent = null;
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; $("#installBtn").hidden = false; });
+// Header install button: on phones it is always shown (until installed) as "Add to Home";
+// on laptops only when the browser offers its install prompt.
+const phoneMQ = matchMedia("(max-width: 860px)");
+let a2hsDone = false;
+const syncInstallBtn = () => { $("#installBtn").hidden = a2hsDone || isStandalone() || !(installEvent || phoneMQ.matches); };
+phoneMQ.addEventListener ? phoneMQ.addEventListener("change", syncInstallBtn) : phoneMQ.addListener(syncInstallBtn);
+syncInstallBtn();
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; syncInstallBtn(); });
+
+function a2hsSteps() {
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const opera = /OPR\/|OPX\/|OPT\/|Opera/.test(ua), samsung = /SamsungBrowser/.test(ua), firefox = /Firefox|FxiOS/.test(ua);
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\//.test(ua);
+  if (inApp) return [t("You are inside Facebook / Messenger. Tap <b>⋯</b> → <b>Open in browser</b> first.", "Nasa loob ka ng Facebook / Messenger. Pindutin ang <b>⋯</b> → <b>Open in browser</b> muna."),
+    t("Then tap <b>📲 Add to Home</b> again.", "Tapos pindutin ulit ang <b>📲 Add to Home</b>.")];
+  if (ios) return [t("Tap the <b>Share</b> button (□↑) at the bottom of Safari.", "Pindutin ang <b>Share</b> (□↑) sa ibaba ng Safari."),
+    t("Scroll down and tap <b>Add to Home Screen</b> → <b>Add</b>.", "Mag-scroll pababa at pindutin ang <b>Add to Home Screen</b> → <b>Add</b>."),
+    t("Use Safari — other iPhone browsers may not show this option.", "Gamitin ang Safari — baka wala ang option na ito sa ibang browser sa iPhone.")];
+  if (opera) return [t("Tap the Opera <b>menu</b> (GX / ☰ at the bottom, or ⋮ at the top).", "Pindutin ang <b>menu</b> ng Opera (GX / ☰ sa ibaba, o ⋮ sa itaas)."),
+    t("Tap <b>Add to…</b> → <b>Home screen</b> (or <b>Add to Home screen</b>) → <b>Add</b>.", "Pindutin ang <b>Add to…</b> → <b>Home screen</b> (o <b>Add to Home screen</b>) → <b>Add</b>."),
+    t("Not there? Open this page in <b>Chrome</b> and tap <b>📲 Add to Home</b>.", "Wala? Buksan ang page na ito sa <b>Chrome</b> at pindutin ang <b>📲 Add to Home</b>.")];
+  if (samsung) return [t("Tap the <b>☰</b> menu at the bottom right.", "Pindutin ang <b>☰</b> menu sa kanang ibaba."),
+    t("Tap <b>Add page to</b> → <b>Home screen</b> → <b>Add</b>.", "Pindutin ang <b>Add page to</b> → <b>Home screen</b> → <b>Add</b>.")];
+  if (firefox) return [t("Tap the <b>⋮</b> menu.", "Pindutin ang <b>⋮</b> menu."), t("Tap <b>Install</b> or <b>Add to Home screen</b>.", "Pindutin ang <b>Install</b> o <b>Add to Home screen</b>.")];
+  return [t("Tap the <b>⋮</b> menu at the top right of Chrome.", "Pindutin ang <b>⋮</b> menu sa kanang itaas ng Chrome."),
+    t("Tap <b>Add to Home screen</b> or <b>Install app</b> → <b>Install</b>.", "Pindutin ang <b>Add to Home screen</b> o <b>Install app</b> → <b>Install</b>.")];
+}
+function showA2hsSheet() {
+  const old = $("#a2hsSheet"); if (old) old.remove();
+  const el = document.createElement("div");
+  el.id = "a2hsSheet"; el.className = "a2hs-sheet";
+  el.innerHTML = `<div class="a2hs-card" role="dialog" aria-label="Add to Home screen">
+    <h3>📲 ${t("Add CivilHub to your Home screen", "I-add ang CivilHub sa Home screen")}</h3>
+    <ol>${a2hsSteps().map((s) => `<li>${s}</li>`).join("")}</ol>
+    <p class="meta">${t("Then open CivilHub from its icon. It works offline.", "Tapos buksan ang CivilHub sa icon nito. Gumagana ito kahit offline.")}</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="a2hsOk">${t("OK", "Sige")}</button>
+      <a class="btn ghost" href="#install" id="a2hsMore">${t("Full guide", "Buong gabay")}</a></p></div>`;
+  document.body.appendChild(el);
+  const close = () => el.remove();
+  el.onclick = (e) => { if (e.target === el) close(); };
+  $("#a2hsOk").onclick = close; $("#a2hsMore").onclick = close;
+}
 $("#installBtn").onclick = async () => {
-  if (!installEvent) return;
-  installEvent.prompt();
-  await installEvent.userChoice;
-  installEvent = null; $("#installBtn").hidden = true;
+  if (installEvent) {
+    installEvent.prompt();
+    await installEvent.userChoice;
+    installEvent = null; syncInstallBtn();
+    return;
+  }
+  showA2hsSheet();   // browser has no install prompt (iPhone, Opera, in-app browsers): show the steps
 };
-window.addEventListener("appinstalled", () => { $("#installBtn").hidden = true; toast(t("✔ CivilHub installed! Open it from your home screen.", "✔ Na-install na ang CivilHub! Buksan sa home screen."), 4000); });
+window.addEventListener("appinstalled", () => { a2hsDone = true; syncInstallBtn(); toast(t("✔ CivilHub installed! Open it from your home screen.", "✔ Na-install na ang CivilHub! Buksan sa home screen."), 4000); });
 
 // App status in the menu (incl. iPhone instructions — iOS has no install button)
 function drawAppInfo(ready) {
