@@ -1,0 +1,121 @@
+// CivilHub service worker — makes the whole app work offline.
+// Bump VERSION whenever you change any app file, so phones download the new version.
+const VERSION = "civilhub-v32";
+
+const APP_FILES = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./calc.css",
+  "./data.js",
+  "./data2.js",
+  "./data3.js",
+  "./data4.js",
+  "./fil.js",
+  "./data5.js",
+  "./data6.js",
+  "./grad.js",
+  "./data7.js",
+  "./quiz3.js",
+  "./quiz2.js",
+  "./quizgen.js",
+  "./worked.js",
+  "./worked2.js",
+  "./worked3.js",
+  "./diagrams2.js",
+  "./filw.js",
+  "./worked4.js",
+  "./gradw.js",
+  "./extras.js",
+  "./grades.js",
+  "./notes.js",
+  "./tqhelp.js",
+  "./tq1.js",
+  "./tq2.js",
+  "./tq3.js",
+  "./tq4.js",
+  "./tq5.js",
+  "./tq6.js",
+  "./tq7.js",
+  "./tq8.js",
+  "./tq9.js",
+  "./tq10.js",
+  "./tq11.js",
+  "./tq12.js",
+  "./tq13.js",
+  "./tq14.js",
+  "./tq15.js",
+  "./tq16.js",
+  "./calcs2.js",
+  "./ref.js",
+  "./calc.js",
+  "./app.js",
+  "./manifest.webmanifest",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/favicon-32.png",
+  "./vendor/fonts/fonts.css",
+  "./vendor/fonts/patrick-hand-latin-400-normal.woff2",
+  "./vendor/fonts/roboto-mono-latin-500-normal.woff2",
+  "./vendor/fonts/roboto-mono-latin-700-normal.woff2",
+  "./vendor/katex/katex.min.css",
+  "./vendor/katex/katex.min.js",
+  ...[
+    "AMS-Regular", "Caligraphic-Bold", "Caligraphic-Regular", "Fraktur-Bold", "Fraktur-Regular",
+    "Main-Bold", "Main-BoldItalic", "Main-Italic", "Main-Regular", "Math-BoldItalic", "Math-Italic",
+    "SansSerif-Bold", "SansSerif-Italic", "SansSerif-Regular", "Script-Regular",
+    "Size1-Regular", "Size2-Regular", "Size3-Regular", "Size4-Regular", "Typewriter-Regular",
+  ].map((f) => `./vendor/katex/fonts/KaTeX_${f}.woff2`),
+];
+
+// Install: download every app file into the cache.
+self.addEventListener("install", (event) => {
+  // Take over right away so updates install without the user tapping anything.
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
+});
+
+// Activate: delete caches from older versions.
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// The page asks the waiting worker to take over (after the user taps "Update").
+self.addEventListener("message", (event) => {
+  if (event.data === "skipWaiting") self.skipWaiting();
+});
+
+// Fetch: app files come from the cache first (instant + offline).
+// Anything else (e.g. links to MIT OCW) goes to the network as usual.
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Page navigations: serve the cached app shell so it opens offline.
+  if (req.mode === "navigate") {
+    event.respondWith(
+      caches.match("./index.html").then((cached) => cached || fetch(req))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      });
+    })
+  );
+});

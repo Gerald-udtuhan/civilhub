@@ -1,0 +1,16 @@
+/* Local copies of the fonts so the app works offline (from @fontsource, OFL licensed). */
+@font-face {
+  font-family: "Patrick Hand";
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url("patrick-hand-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto Mono";
+  font-style: normal; font-weight: 500; font-display: swap;
+  src: url("roboto-mono-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto Mono";
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url("roboto-mono-latin-700-normal.woff2") format("woff2");
+}

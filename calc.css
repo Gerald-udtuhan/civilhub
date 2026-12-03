@@ -1,0 +1,176 @@
+/* ============ Scientific calculator ============ */
+.calc-stage { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 28px; }
+.calc-side { flex: 1; min-width: 260px; }
+
+.calc-body {
+  width: 340px; padding: 18px 18px 22px; border-radius: 26px 26px 34px 34px;
+  background: linear-gradient(160deg, #3b4150 0%, #23272f 45%, #1a1d23 100%);
+  box-shadow: 0 20px 40px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.12), inset 0 -4px 10px rgba(0,0,0,.5);
+  user-select: none;
+}
+.calc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.calc-brand { color: #e5e7eb; font-size: .95rem; letter-spacing: .02em; }
+.calc-brand b { font-style: italic; }
+.calc-brand span { font-size: .62rem; color: #9ca3af; margin-left: 4px; letter-spacing: .08em; }
+.solar { display: flex; gap: 2px; padding: 3px; background: #2a1f14; border-radius: 4px; box-shadow: inset 0 1px 3px rgba(0,0,0,.8); }
+.solar i { width: 16px; height: 14px; background: linear-gradient(135deg, #5b3d22, #3a2614); border-radius: 1px; }
+
+.lcd {
+  background: linear-gradient(180deg, #e3ebd3, #d2dcbf); border-radius: 8px; padding: 6px 12px 8px;
+  border: 6px solid #111316; box-shadow: inset 0 2px 6px rgba(0,0,0,.25);
+  font-family: "Roboto Mono", "Consolas", "Courier New", monospace; color: #0a0f07; margin-bottom: 16px;
+}
+.lcd-ind { display: flex; gap: 10px; font-size: .72rem; height: 15px; }
+.lcd-ind span { opacity: .15; font-weight: 700; }
+.lcd-ind span.on, #indMode { opacity: 1; }
+.lcd-ind .math-ind { margin-left: auto; opacity: .7; }
+.lcd-expr { font-size: 1.4rem; font-weight: 500; height: 36px; line-height: 36px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.lcd-expr::-webkit-scrollbar { display: none; }
+.lcd-res { font-size: 2.1rem; text-align: right; height: 44px; line-height: 44px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+
+.calc-keys .krow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 6px; }
+.kwrap { display: flex; flex-direction: column; align-items: center; }
+.kshift { font-size: .6rem; color: #fbbf24; height: 12px; line-height: 12px; }
+.ckey {
+  width: 100%; height: 40px; border: none; border-radius: 9px; cursor: pointer; font: 600 1rem system-ui, sans-serif;
+  color: #f3f4f6; background: linear-gradient(180deg, #4b5260, #353a44);
+  box-shadow: 0 3px 0 #15171b, 0 4px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+  transition: transform .05s, box-shadow .05s;
+}
+.krow.small .ckey { height: 30px; font-size: .82rem; border-radius: 14px; }
+.ckey.k-num { background: linear-gradient(180deg, #f4f4f2, #d8d8d4); color: #1f2937; box-shadow: 0 3px 0 #8f8f8a, 0 4px 6px rgba(0,0,0,.4), inset 0 1px 0 #fff; }
+.ckey.k-del { background: linear-gradient(180deg, #f59e0b, #d97706); box-shadow: 0 3px 0 #7c4a03, 0 4px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35); }
+.ckey.k-eq { background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 3px 0 #1e3a8a, 0 4px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+.ckey.k-shift { background: linear-gradient(180deg, #fbbf24, #d4a017); color: #1f2937; }
+.calc-body.shift-on .ckey.k-shift { outline: 2px solid #fde68a; }
+.ckey:active, .ckey.pressed { transform: translateY(3px); box-shadow: 0 0 0 #000, inset 0 2px 4px rgba(0,0,0,.35); }
+.krow:nth-child(4) { margin-top: 10px; }
+
+/* ============ Save / history ============ */
+.page-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  margin-bottom: 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+}
+.page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.page-state { font-size: .8rem; margin-left: 8px; }
+.page-state.unsaved { color: #d97706; }
+.page-state.saved { color: var(--good); }
+.hist-box { margin-bottom: 10px; }
+.hist-box.hidden { display: none; }
+.hist-list { display: grid; gap: 8px; }
+.hist-item {
+  display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+}
+.hist-item.current { border-color: var(--accent); }
+.hist-main { cursor: pointer; flex: 1; min-width: 0; }
+.hist-title { font-weight: 600; }
+.hist-prev { color: var(--muted); font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.tool.danger-ghost { color: var(--bad); }
+
+/* ============ Paper ============ */
+.paper-tools {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px; margin-bottom: 10px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; position: sticky; top: 66px; z-index: 5;
+}
+.tool { border: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 7px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: .9rem; }
+.tool.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tool.danger { margin-left: auto; color: var(--bad); }
+.inks { display: inline-flex; gap: 6px; padding: 0 6px; }
+.ink { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.ink.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+.paper {
+  position: relative; height: 1000px; border-radius: 4px; overflow: hidden; scroll-margin-top: 140px;
+  background-color: #fffef9;
+  background-image:
+    linear-gradient(90deg, transparent 71px, #f2a3a3 71px, #f2a3a3 73px, transparent 73px),
+    repeating-linear-gradient(180deg, transparent 0, transparent 33px, #bcd3ee 33px, #bcd3ee 34px);
+  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 12px 30px rgba(0,0,0,.12);
+}
+.paper[data-mode="text"] { cursor: text; }
+.paper[data-mode="pen"] { cursor: crosshair; }
+.paper[data-mode="eraser"] { cursor: cell; }
+#inkCanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.paper[data-mode="text"] #inkCanvas { pointer-events: none; }
+.text-layer { position: absolute; inset: 0; }
+.paper:not([data-mode="text"]) .text-layer { pointer-events: none; }
+
+.tblock {
+  position: absolute; min-width: 20px; max-width: calc(100% - 90px);
+  font-family: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 25px; line-height: 34px; letter-spacing: .02em; white-space: pre-wrap; word-break: break-word;
+  padding: 0 4px; border-radius: 4px; margin-top: -2px;
+}
+.tblock.active { background: rgba(59,130,246,.06); outline: 1px dashed rgba(59,130,246,.45); }
+.ch { display: inline-block; white-space: pre; }
+.ch.sp { width: .3em; }
+.ch.write { animation: write .16s ease-out both; }
+@keyframes write {
+  from { clip-path: inset(0 100% 0 0); opacity: .5; }
+  to   { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+.pen-caret {
+  display: inline-block; font-size: 22px; color: #334155; margin-left: 1px;
+  transform: rotate(-20deg) translateY(-6px); animation: blink 1s steps(2) infinite;
+}
+@keyframes blink { 50% { opacity: .25; } }
+
+/* ============ Symbol bar + hidden input (device keyboard does the typing) ============ */
+/* toolbar + symbol row stay together at the top while you write */
+.paper-head { position: sticky; top: 66px; z-index: 5; background: var(--bg); padding-bottom: 4px; }
+.paper-head .paper-tools { position: static; margin-bottom: 6px; }
+.symbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; user-select: none; }
+.vkey {
+  min-width: 40px; height: 38px; padding: 0 8px; border: none; border-radius: 7px; cursor: pointer;
+  background: #eef0f3; color: #111827; font: 500 1rem system-ui, sans-serif;
+  box-shadow: 0 2px 0 #8d939d; transition: transform .06s, background .06s;
+}
+[data-theme="dark"] .vkey { background: #3a3f49; color: #f3f4f6; box-shadow: 0 2px 0 #15181d; }
+.vkey.wide { background: #aeb4be; }
+[data-theme="dark"] .vkey.wide { background: #353a44; }
+.vkey.pressed, .vkey:active { transform: translateY(2px); box-shadow: none; background: #93c5fd; }
+/* Invisible, but focusable: 16px font stops iOS from zooming in. */
+.paper-input {
+  position: absolute; z-index: 1; width: 2px; height: 26px; padding: 0; border: 0; margin: 0;
+  opacity: 0; resize: none; overflow: hidden; font-size: 16px; color: transparent; background: transparent; caret-color: transparent;
+}
+/* ===================== PHONE MODE ===================== */
+@media (max-width: 860px) {
+  /* calculator fills the phone width, like holding a real one */
+  .calc-stage { gap: 14px; margin-bottom: 18px; }
+  .calc-body { width: 100%; max-width: 400px; margin: 0 auto; padding: 14px 12px 18px; border-radius: 22px 22px 28px 28px; }
+  .calc-keys .krow { gap: 6px; }
+  .ckey { height: 46px; font-size: 1.1rem; }
+  .krow.small .ckey { height: 34px; }
+  .lcd-res { font-size: 1.9rem; }
+  .calc-side { min-width: 0; width: 100%; }
+
+  /* save bar + tools: one swipeable row instead of many wrapped rows */
+  .page-bar { padding: 10px; }
+  .page-bar > div:first-child { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .page-actions, .paper-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .page-actions::-webkit-scrollbar, .paper-tools::-webkit-scrollbar { display: none; }
+  .page-actions > *, .paper-tools > * { flex-shrink: 0; white-space: nowrap; }
+  .paper-tools { padding: 8px; }
+  .paper-head { top: 60px; }
+  .tool { padding: 8px 11px; }
+  .tool.danger { margin-left: 0; }
+  .hist-item { flex-direction: column; align-items: stretch; }
+  .hist-actions { justify-content: flex-end; }
+
+  /* paper: narrower margin so more room to write */
+  .paper {
+    height: 800px; scroll-margin-top: 120px;
+    background-image:
+      linear-gradient(90deg, transparent 39px, #f2a3a3 39px, #f2a3a3 41px, transparent 41px),
+      repeating-linear-gradient(180deg, transparent 0, transparent 33px, #bcd3ee 33px, #bcd3ee 34px);
+  }
+  .tblock { font-size: 22px; max-width: calc(100% - 48px); }
+
+  /* symbol bar: one swipeable row on phones */
+  .symbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .symbar::-webkit-scrollbar { display: none; }
+  .vkey { flex-shrink: 0; height: 36px; }
+}

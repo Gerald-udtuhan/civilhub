@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CivilHub">
+  <title>CivilHub — Study Hub for Civil Engineering Students</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <!-- Everything is local so the app works offline -->
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="calc.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    <a class="brand" href="#home"><span class="logo">⌂</span> CivilHub</a>
+    <div class="search-wrap">
+      <input id="globalSearch" type="search" placeholder="Search formulas, topics, notes…" autocomplete="off">
+      <button class="search-close" id="searchClose" aria-label="Close search">✕</button>
+    </div>
+    <button class="search-btn" id="searchBtn" aria-label="Search">🔍</button>
+    <span class="net-pill" id="netStatus" hidden>● Offline</span>
+    <button class="install-btn" id="installBtn" hidden>⬇ Install</button>
+    <button class="lang-btn" id="langBtn" title="Language / Wika">EN | FIL</button>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">◐</button>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <a href="#home" data-nav="home">🏠 Home</a>
+      <a href="#subjects" data-nav="subjects">📚 Subjects & Notes</a>
+      <a href="#formulas" data-nav="formulas">📐 Formula Bank</a>
+      <a href="#scratch" data-nav="scratch">🖩 Calculator & Paper</a>
+      <a href="#calculators" data-nav="calculators">🧮 CE Calculators</a>
+      <a href="#books" data-nav="books">📖 Books & Resources</a>
+      <a href="#tables" data-nav="tables">📋 Reference Tables</a>
+      <a href="#glossary" data-nav="glossary">📚 CE Glossary</a>
+      <a href="#install" data-nav="install">📲 Install App</a>
+      <a href="#quiz" data-nav="quiz">📝 Board Exam Quiz</a>
+      <a href="#mock" data-nav="mock">⏱ Mock Board Exam</a>
+      <a href="#flash" data-nav="flash">🃏 Flashcards</a>
+      <a href="#exams" data-nav="exams">🎓 Licensure Exams</a>
+      <a href="#codes" data-nav="codes">🌐 Codes & Standards</a>
+      <a href="#tracker" data-nav="tracker">✅ Study Tracker</a>
+      <a href="#grades" data-nav="grades">🏅 Grades</a>
+      <a href="#mynotes" data-nav="mynotes">🗒 My Notes</a>
+    </nav>
+    <div class="side-foot app-info" id="appInfo"></div>
+    <p class="side-foot">Study aid only. Always verify design values with the NSCP and your instructors.</p>
+  </aside>
+
+  <div class="side-backdrop" id="sideBackdrop"></div>
+  <main id="app" class="main"></main>
+
+  <!-- Phone mode: app-style bottom navigation (shown on small screens only) -->
+  <nav class="bottom-nav" id="bottomNav">
+    <a href="#home" data-nav="home"><span>🏠</span>Home</a>
+    <a href="#subjects" data-nav="subjects"><span>📚</span>Subjects</a>
+    <a href="#formulas" data-nav="formulas"><span>📐</span>Formulas</a>
+    <a href="#scratch" data-nav="scratch"><span>🖩</span>Calc</a>
+    <button type="button" id="moreBtn"><span>☰</span>More</button>
+  </nav>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="data2.js"></script>
+  <script src="data3.js"></script>
+  <script src="data4.js"></script>
+  <script src="fil.js"></script>
+  <script src="data5.js"></script>
+  <script src="data6.js"></script>
+  <script src="grad.js"></script>
+  <script src="data7.js"></script>
+  <script src="quiz3.js"></script>
+  <script src="quiz2.js"></script>
+  <script src="quizgen.js"></script>
+  <script src="tqhelp.js"></script>
+  <script src="tq1.js"></script>
+  <script src="tq2.js"></script>
+  <script src="tq3.js"></script>
+  <script src="tq4.js"></script>
+  <script src="tq5.js"></script>
+  <script src="tq6.js"></script>
+  <script src="tq7.js"></script>
+  <script src="tq8.js"></script>
+  <script src="tq9.js"></script>
+  <script src="tq10.js"></script>
+  <script src="tq11.js"></script>
+  <script src="tq12.js"></script>
+  <script src="tq13.js"></script>
+  <script src="tq14.js"></script>
+  <script src="tq15.js"></script>
+  <script src="tq16.js"></script>
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+  <script src="worked.js"></script>
+  <script src="worked2.js"></script>
+  <script src="worked3.js"></script>
+  <script src="diagrams2.js"></script>
+  <script src="filw.js"></script>
+  <script src="worked4.js"></script>
+  <script src="gradw.js"></script>
+  <script src="extras.js"></script>
+  <script src="grades.js"></script>
+  <script src="notes.js"></script>
+  <script src="calcs2.js"></script>
+  <script src="ref.js"></script>
+</body>
+</html>
