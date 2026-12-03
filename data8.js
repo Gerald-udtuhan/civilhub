@@ -1,5 +1,5 @@
 // CivilHub — content update, in the order asked: Surveying, then Highway, then Transportation.
-// Highway and Transportation topics go into the "transpo" subject (Transportation & Highway Engineering).
+// Highway and Transportation topics are added to "transpo"; split.js later moves the highway topics to "highway".
 // Notes are [English, Filipino] pairs. Loaded after data7.js.
 
 (function () {

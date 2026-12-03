@@ -100,4 +100,17 @@
     "Crest vertical curve and sight distance": { t: "Crest vertical curve at sight distance",
       c: "Sa crest, dapat makita ng mata ng driver (1.08 m) ang bagay (0.60 m) na S ang layo sa ibabaw ng umbok. A = |g1 − g2|; kapag S < L, L = AS²/658." },
   });
+  addD("transpo", { title: "Fundamental diagram of traffic flow",
+    caption: "Flow q = k·v. Under Greenshields, flow rises with density k to the capacity q_max at k_j/2 (speed v_f/2), then falls to zero at jam density k_j.",
+    svg: svg(`${arrow}<line x1="40" y1="170" x2="340" y2="170" marker-end="url(#ah)"/><line x1="40" y1="170" x2="40" y2="20" marker-end="url(#ah)"/>
+      <path class="acc" fill="none" stroke-width="2.5" d="M40 170 Q180 -50 320 170"/>
+      <line x1="180" y1="60" x2="180" y2="170" stroke-dasharray="4 3"/><line x1="40" y1="60" x2="180" y2="60" stroke-dasharray="4 3"/>
+      <circle cx="180" cy="60" r="4" class="fillA"/><text x="186" y="54">capacity q_max</text>
+      <text x="150" y="188">k_j / 2</text><text x="306" y="188">k_j</text><text x="300" y="164">jam</text>
+      <text x="8" y="64">q_max</text><text x="330" y="164">k</text><text x="46" y="28">q</text>
+      <text x="80" y="120">uncongested</text><text x="236" y="120">congested</text>`, 200) });
+  FIL_D["Fundamental diagram of traffic flow"] = { t: "Fundamental diagram ng traffic flow",
+    c: "Flow q = k·v. Sa Greenshields, tumataas ang flow habang dumarami ang density k hanggang capacity q_max sa k_j/2 (speed v_f/2), tapos bumababa hanggang zero sa jam density k_j." };
+
+  if (window.splitHighwayLate) splitHighwayLate();
 })();
