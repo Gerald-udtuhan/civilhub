@@ -1,6 +1,6 @@
 // CivilHub service worker — makes the whole app work offline.
 // Bump VERSION whenever you change any app file, so phones download the new version.
-const VERSION = "civilhub-v40";
+const VERSION = "civilhub-v41";
 
 const APP_FILES = [
   "./",
@@ -16,6 +16,7 @@ const APP_FILES = [
   "./data6.js",
   "./grad.js",
   "./data7.js",
+  "./data8.js",
   "./quiz3.js",
   "./quiz2.js",
   "./quizgen.js",
@@ -26,6 +27,7 @@ const APP_FILES = [
   "./filw.js",
   "./worked4.js",
   "./gradw.js",
+  "./worked5.js",
   "./extras.js",
   "./grades.js",
   "./notes.js",
@@ -46,6 +48,7 @@ const APP_FILES = [
   "./tq14.js",
   "./tq15.js",
   "./tq16.js",
+  "./tq17.js",
   "./calcs2.js",
   "./ref.js",
   "./calc.js",

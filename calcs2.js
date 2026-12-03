@@ -103,3 +103,56 @@ CALCS.push(
     },
   },
 );
+
+// ---- Surveying / Highway / Transportation update ----
+CALCS.push(
+  {
+    title: "Trigonometric Leveling", desc: "Elevation of a far point from a vertical angle, with curvature and refraction.",
+    inputs: [{ id: "EA", label: "Elevation of instrument station A (m)", v: 120.5 }, { id: "hi", label: "Height of instrument (m)", v: 1.5 },
+      { id: "D", label: "Horizontal distance AB (m)", v: 850 }, { id: "a", label: "Vertical angle α (degrees, + up)", v: 8.5 }, { id: "ht", label: "Target / rod height at B (m)", v: 2 }],
+    run({ EA, hi, D, a, ht }) {
+      const V = D * Math.tan(rad(a)), hcr = 0.0675 * (D / 1000) ** 2, EB = EA + hi + V + hcr - ht;
+      return rows([["V = D tan α", fmt(V, 3) + " m"], ["Curvature & refraction 0.0675K²", fmt(hcr, 4) + " m"], ["Elevation of B", fmt(EB, 3) + " m", "ok"]]);
+    },
+  },
+  {
+    title: "Vertical Curve Length (crest / sag)", desc: "Minimum length from sight distance (AASHTO metric).",
+    inputs: [{ id: "type", label: "Curve type", options: [["crest", "Crest (SSD)"], ["sag", "Sag (headlight)"]] },
+      { id: "g1", label: "Grade in g₁ (%)", v: 3 }, { id: "g2", label: "Grade out g₂ (%)", v: -2 }, { id: "S", label: "Sight distance S (m)", v: 160 },
+      { id: "V", label: "Design speed V (kph, for sag comfort)", v: 80 }],
+    run({ type, g1, g2, S, V }) {
+      const A = Math.abs(g1 - g2);
+      if (!A) return rows([["Grades", "g₁ = g₂ — no vertical curve needed", "warn"]]);
+      let L1, L2, note;
+      if (type === "crest") { L1 = (A * S * S) / 658; L2 = 2 * S - 658 / A; note = "Crest: eye 1.08 m, object 0.60 m."; }
+      else { L1 = (A * S * S) / (120 + 3.5 * S); L2 = 2 * S - (120 + 3.5 * S) / A; note = "Sag: headlight 0.60 m, 1° upward beam."; }
+      const L = L1 >= S ? L1 : Math.max(L2, 0), use = L1 >= S ? "S < L" : "S > L";
+      const out = [["A = |g₁ − g₂|", fmt(A, 2) + " %"], ["Case that holds", use], ["Minimum length L", fmt(L, 1) + " m", "ok"], ["K = L/A", fmt(L / A, 1) + " m per %"]];
+      if (type === "sag") out.push(["Comfort minimum AV²/395", fmt((A * V * V) / 395, 1) + " m"]);
+      return rows(out) + `<p class="meta">${note} Use the larger of the sight-distance and comfort lengths, rounded up.</p>`;
+    },
+  },
+  {
+    title: "Webster Signal Timing", desc: "Optimum cycle and effective green from critical flows (one line per phase: flow,saturation flow).",
+    inputs: [{ id: "data", label: "Phases: q,s per line (veh/h)", v: "600,1800\n450,1500", text: true }, { id: "l", label: "Lost time per phase (s)", v: 4 }, { id: "R", label: "All-red time per cycle (s)", v: 0 }],
+    run({ data, l, R }) {
+      const ph = String(data).split(/\n|;/).map((s) => s.split(",").map(Number)).filter((p) => p.length === 2 && p.every((x) => Number.isFinite(x) && x > 0));
+      if (ph.length < 2) return rows([["Input", "Enter at least 2 phases as flow,saturation", "warn"]]);
+      const y = ph.map(([q, s]) => q / s), Y = y.reduce((a, b) => a + b, 0), L = ph.length * l + R;
+      if (Y >= 1) return rows([["Y = Σy", fmt(Y, 3)], ["Result", "Y ≥ 1 — demand is more than capacity; add lanes or phases", "warn"]]);
+      const Co = (1.5 * L + 5) / (1 - Y), C = Math.ceil(Co), G = C - L;
+      return rows([["Y = Σ(q/s)", fmt(Y, 3)], ["Total lost time L", fmt(L, 1) + " s"], ["Optimum cycle Cₒ", fmt(Co, 1) + " s"], ["Use cycle", C + " s", "ok"],
+        ...y.map((yi, i) => [`Effective green, phase ${i + 1}`, fmt((yi / Y) * G, 1) + " s"])]);
+    },
+  },
+  {
+    title: "Queue at a Toll Booth (M/M/1)", desc: "Single server, random arrivals and service.",
+    inputs: [{ id: "lam", label: "Arrival rate λ (veh/h)", v: 360 }, { id: "mu", label: "Service rate μ (veh/h)", v: 450 }],
+    run({ lam, mu }) {
+      if (lam >= mu) return rows([["ρ = λ/μ", fmt(lam / mu, 3)], ["Result", "λ ≥ μ — the queue grows without limit", "warn"]]);
+      const r = lam / mu;
+      return rows([["Traffic intensity ρ", fmt(r, 3)], ["Vehicles in system ρ/(1−ρ)", fmt(r / (1 - r), 2), "ok"], ["Vehicles waiting ρ²/(1−ρ)", fmt((r * r) / (1 - r), 2)],
+        ["Time in system 1/(μ−λ)", fmt(3600 / (mu - lam), 1) + " s"], ["Waiting time λ/[μ(μ−λ)]", fmt((3600 * lam) / (mu * (mu - lam)), 1) + " s", "ok"], ["Probability of no vehicle", fmt(1 - r, 3)]]);
+    },
+  },
+);
