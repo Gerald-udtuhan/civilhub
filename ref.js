@@ -261,6 +261,7 @@ views.install = () => {
     <section class="card"><h3>💡 ${t("Good to know", "Dapat malaman")}</h3><ul>
       <li>${t("Your notes, grades and saved pages stay on this device. Use <a href=\"#mynotes\">My Notes → Backup</a> to move them to another device.", "Nasa device na ito ang notes, grades at saved pages mo. Gamitin ang <a href=\"#mynotes\">My Notes → Backup</a> para ilipat sa ibang device.")}</li>
       <li>${t("When a new version is ready, a popup asks you to “Update now” or “Later”.", "Kapag may bagong version, may popup na magtatanong: “I-update ngayon” o “Mamaya”.")}</li>
+      <li>${t("CivilHub counts visits anonymously (no cookies, no personal data) so we know how many students use it.", "Anonymous na binibilang ng CivilHub ang mga bisita (walang cookies, walang personal data) para malaman kung ilang estudyante ang gumagamit.")}</li>
       <li>${t("Only links to outside sites (like MIT OCW) need the internet.", "Ang mga link lang papunta sa ibang website (gaya ng MIT OCW) ang kailangan ng internet.")}</li></ul></section>`;
 };
 EXTRA_INIT.install = async () => {
