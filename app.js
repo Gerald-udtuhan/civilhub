@@ -168,10 +168,11 @@ const views = {
     return `<h1>Board Exam Practice Quiz</h1>
       <p class="lead">${QUIZ.length} board-exam style problems with solutions. Pick a subject, a board exam part, or mix them all.</p>
       <div class="filter-row" style="max-width:820px">
-        <select id="qs"><option value="">All subjects (mixed)</option>${groupOpts}${subjectOptions(SUBJECTS.filter((s) => QUIZ.some((q) => q.s === s.id)))}</select>
-        <select id="qn" style="flex:0 0 150px"><option value="10">10 questions</option><option value="20">20 questions</option><option value="999">All questions</option></select>
+        <select id="qs"><option value="">All subjects (mixed)</option><option value="__custom">⚙ ${t("Custom — choose subjects & topics", "Custom — ikaw ang pipili ng subjects at topics")}</option>${groupOpts}${subjectOptions(SUBJECTS.filter((s) => QUIZ.some((q) => q.s === s.id)))}</select>
+        <label class="cx-n">${t("Items", "Items")} <input id="qn" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
         <button class="btn" id="qstart">Start quiz</button>
       </div>
+      <div id="qCustom" hidden>${typeof customBuilderHTML === "function" ? customBuilderHTML("q") : ""}</div>
       <div id="qbox"></div>`;
   },
 
@@ -523,7 +524,7 @@ function mistakesHTML(list) {
 }
 function startQuiz(subject, count = 10) {
   const inPart = subject && subject.startsWith("__cele") ? EXAMS[0].parts[+subject.slice(6)].subjects : null;
-  const pool = QUIZ.filter((q) => !subject || (inPart ? inPart.includes(q.s) : q.s === subject));
+  const pool = subject === "__custom" ? customPool().map((i) => QUIZ[i]) : QUIZ.filter((q) => !subject || (inPart ? inPart.includes(q.s) : q.s === subject));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   pool.splice(count);
   let idx = 0, score = 0;
@@ -616,7 +617,13 @@ function route() {
   }
   if (name === "scratch") initScratch();
   if (name === "quiz") {
-    $("#qstart").onclick = () => startQuiz($("#qs").value, +$("#qn").value);
+    const qCount = () => Math.max(1, Math.min(500, +$("#qn").value || 10));
+    $("#qs").onchange = () => { $("#qCustom").hidden = $("#qs").value !== "__custom"; };
+    if (window.initCustomBuilder) initCustomBuilder("q");
+    $("#qstart").onclick = () => {
+      if ($("#qs").value === "__custom" && !customPool().length) { $("#qCustom").hidden = false; toast(t("Tick at least one subject first.", "Mag-check muna ng kahit isang subject.")); return; }
+      startQuiz($("#qs").value, qCount());
+    };
     if (arg && subjById[arg]) { $("#qs").value = arg; startQuiz(arg, +$("#qn").value); }
   }
   if (name === "tracker") $("#resetTracker").onclick = () => { if (confirm("Reset all progress?")) { done = {}; store.set("done", done); route(); } };

@@ -409,3 +409,22 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
 .adm-lock { display: grid; gap: 10px; max-width: 320px; }
 .adm-lock input { font: 600 1.4rem/1 ui-monospace, monospace; letter-spacing: .4em; text-align: center; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card, transparent); color: inherit; }
 .adm-out { float: right; font-size: .8rem; }
+
+/* Custom exam builder */
+.cx { margin: 12px 0; }
+.cx-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.cx-find { flex: 1 1 200px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
+.cx-list { max-height: 420px; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.cx-gname { font-weight: 700; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .03em; }
+.cx-subj { border-radius: 8px; }
+.cx-subj.on { background: rgba(99, 102, 241, .08); }
+.cx-head { display: flex; align-items: center; gap: 8px; padding: 6px 4px; cursor: pointer; }
+.cx-head span:first-of-type { flex: 1; min-width: 0; }
+.cx-topics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 0 6px 8px 30px; font-size: .9rem; }
+.cx-topics label { display: flex; gap: 6px; align-items: baseline; cursor: pointer; }
+.cx-topics .meta, .cx-head .meta { margin-left: auto; white-space: nowrap; }
+.cx-all { border-bottom: 1px dashed var(--line); padding-bottom: 4px; margin-bottom: 2px; }
+.cx-sum { margin-top: 10px; }
+.cx-n { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; white-space: nowrap; }
+.cx-n input, #mkN, #mkTT { width: 90px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
+.cx-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }

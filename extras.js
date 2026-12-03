@@ -100,11 +100,13 @@ views.mock = () => {
       "Parang totoong exam: may timer, walang sagot na lalabas hangga't hindi ka nagsa-submit, at 70% para pumasa — tulad ng PRC CELE.")}</p>
     <div class="card" style="max-width:720px">
       <label class="lbl">${t("Exam set", "Exam set")}</label>
-      <select id="mkSet">${MOCK_SETS.map((m) => `<option value="${m.id}">${esc(m.name)} — ${mockPool(m.id).length} ${t("questions", "tanong")}</option>`).join("")}</select>
+      <select id="mkSet">${MOCK_SETS.map((m) => `<option value="${m.id}">${esc(m.name)} — ${mockPool(m.id).length} ${t("questions", "tanong")}</option>`).join("")}<option value="custom">⚙ ${t("Custom — choose subjects, topics & items", "Custom — ikaw ang pipili ng subjects, topics at items")}</option></select>
+      <div id="mkCustom" hidden>${typeof customBuilderHTML === "function" ? customBuilderHTML("mk") : ""}</div>
       <label class="lbl">${t("Number of items", "Bilang ng tanong")}</label>
-      <select id="mkN"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
+      <input id="mkN" type="number" min="5" max="300" value="50" inputmode="numeric">
       <label class="lbl">${t("Time limit", "Oras")}</label>
-      <select id="mkT"><option value="3">${t("Board pace — 3 min per item", "Board pace — 3 min bawat tanong")}</option><option value="1.5">${t("Speed drill — 1.5 min per item", "Speed drill — 1.5 min bawat tanong")}</option><option value="0">${t("No timer", "Walang timer")}</option></select>
+      <select id="mkT"><option value="3">${t("Board pace — 3 min per item", "Board pace — 3 min bawat tanong")}</option><option value="1.5">${t("Speed drill — 1.5 min per item", "Speed drill — 1.5 min bawat tanong")}</option><option value="0">${t("No timer", "Walang timer")}</option><option value="c">${t("Custom total time…", "Custom na kabuuang oras…")}</option></select>
+      <label class="lbl" id="mkTTl" hidden>${t("Total time (minutes)", "Kabuuang oras (minuto)")} <input id="mkTT" type="number" min="1" max="600" value="60" inputmode="numeric"></label>
       <p class="meta" style="margin-top:8px">${t("If a set has fewer questions than you pick, you get all of them.", "Kapag kulang ang tanong sa set, lahat ng meron ang ibibigay.")}</p>
       <p style="margin-top:14px"><button class="btn" id="mkStart">${t("Start exam", "Simulan")}</button></p>
     </div>
@@ -115,12 +117,15 @@ views.mock = () => {
 };
 
 function startMock() {
-  const setId = $("#mkSet").value, n = +$("#mkN").value, perItem = +$("#mkT").value;
-  const pool = mockPool(setId);
+  const setId = $("#mkSet").value, n = Math.max(5, Math.min(300, +$("#mkN").value || 50)), tSel = $("#mkT").value;
+  const custom = setId === "custom";
+  const pool = custom ? customPool() : mockPool(setId);
+  if (!pool.length) { toast(t("Tick at least one subject first.", "Mag-check muna ng kahit isang subject.")); return; }
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const items = pool.slice(0, n);
-  const run = { set: MOCK_SETS.find((m) => m.id === setId).name, items, answers: items.map(() => null), flags: items.map(() => false), idx: 0,
-    end: perItem ? Date.now() + items.length * perItem * 60000 : 0, done: false };
+  const minutes = tSel === "c" ? Math.max(1, Math.min(600, +$("#mkTT").value || 60)) : items.length * +tSel;
+  const run = { set: custom ? t("Custom: ", "Custom: ") + customLabel() : MOCK_SETS.find((m) => m.id === setId).name, items, answers: items.map(() => null), flags: items.map(() => false), idx: 0,
+    end: minutes ? Date.now() + minutes * 60000 : 0, done: false };
   store.set("mockRun", run);
   route();
 }
@@ -214,7 +219,13 @@ EXTRA_INIT.mock = () => {
   if (run && !run.done) {
     drawMock();
     if (run.end) mockTimer = setInterval(() => { if (location.hash.startsWith("#mock")) tickMock(); else clearInterval(mockTimer); }, 1000);
-  } else $("#mkStart").onclick = startMock;
+  } else {
+    $("#mkStart").onclick = startMock;
+    const setSel = $("#mkSet"), tSel = $("#mkT");
+    setSel.onchange = () => { $("#mkCustom").hidden = setSel.value !== "custom"; };
+    tSel.onchange = () => { $("#mkTTl").hidden = tSel.value !== "c"; };
+    if (window.initCustomBuilder) initCustomBuilder("mk");
+  }
 };
 
 // =====================================================================

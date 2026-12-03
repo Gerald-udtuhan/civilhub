@@ -10,7 +10,7 @@
     ["all", "All time", "Lahat"],
   ];
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "tracker"];
-  let period = "today", timer = null;
+  let period = "week", timer = null;
   // SHA-256 of the 6-digit admin code (the code itself is not stored in the app).
   const ADMIN_HASH = "e1b42516ad67fbbed528a7756b8bc4284e0a19439b205f2795f08526acd42533";
   const unlocked = () => sessionStorage.getItem("civilhub:admin") === ADMIN_HASH && !!ADMIN_HASH;
@@ -19,7 +19,8 @@
 
   const startParam = (p) => {
     if (p === "all") return "";
-    if (p === "today") { const d = new Date(); return "?start=" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    // GoatCounter groups days in the site's timezone; set it to Asia/Manila in GoatCounter Settings so "Today" matches.
+    if (p === "today") return "?start=" + new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
     return "?start=" + p;
   };
   const num = (v) => +String(v == null ? 0 : v).replace(/[^\d]/g, "") || 0;
@@ -54,6 +55,7 @@
     <p class="muted">${t("Visitor counts for CivilHub (anonymous, from GoatCounter). Updates every minute; new visits can take a few minutes to appear.", "Bilang ng bisita ng CivilHub (anonymous, mula sa GoatCounter). Nag-a-update kada minuto; ilang minuto bago lumabas ang bagong bisita.")}</p>
     <div class="adm-tabs">${PERIODS.map(([k, en, fil]) => `<button class="btn ${k === period ? "" : "ghost"}" data-per="${k}">${t(en, fil)}</button>`).join("")}</div>
     <div class="adm-big card"><div><span id="admTotal">…</span><small>${t("visitors", "bisita")}</small></div><div class="muted" id="admUpd"></div></div>
+    ${period === "today" ? `<p class="meta">${t("“Today” uses Philippine time. If it shows 0 early in the day, set GoatCounter → Settings → Timezone to Asia/Manila.", "Philippine time ang “Ngayong araw”. Kung 0 ito sa umaga, gawing Asia/Manila ang GoatCounter → Settings → Timezone.")}</p>` : ""}
     <section class="card"><h3>📄 ${t("Pages", "Mga page")}</h3><div id="admPages">…</div></section>
     <section class="card"><h3>📚 ${t("Subjects opened", "Mga subject na binuksan")}</h3><div id="admSubj"><button class="btn ghost" id="admLoadSubj">${t("Load subject counts", "Ipakita ang bilang kada subject")}</button></div></section>
     <p><a class="btn ghost" href="${GC}" target="_blank" rel="noopener">${t("Open full GoatCounter dashboard ↗", "Buksan ang buong GoatCounter dashboard ↗")}</a></p>`;
