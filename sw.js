@@ -1,6 +1,6 @@
 // CivilHub service worker — makes the whole app work offline.
 // Bump VERSION whenever you change any app file, so phones download the new version.
-const VERSION = "civilhub-v37";
+const VERSION = "civilhub-v39";
 
 const APP_FILES = [
   "./",
@@ -72,8 +72,9 @@ const APP_FILES = [
 
 // Install: download every app file into the cache.
 self.addEventListener("install", (event) => {
-  // Take over right away so updates install without the user tapping anything.
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
+  // The new version waits; the app shows an "Update now / Later" popup and sends "skipWaiting" when the user agrees.
+  // cache: "reload" skips the browser's HTTP cache so a new version never stores old copies of files.
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(APP_FILES.map((u) => new Request(u, { cache: "reload" })))));
 });
 
 // Activate: delete caches from older versions.

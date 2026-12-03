@@ -374,3 +374,18 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
   /* readable, finger-sized dropdowns (16px also stops iPhone zoom-in) */
   main select { font-size: 16px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); width: 100%; }
 }
+/* update popup */
+.upd-pop { position: fixed; left: 0; right: 0; bottom: 24px; z-index: 100; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; animation: updIn .25s ease-out; }
+.upd-card { pointer-events: auto; display: flex; gap: 12px; align-items: center; max-width: 560px; width: 100%; padding: 14px 16px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--accent); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.upd-icon { font-size: 1.6rem; }
+.upd-text { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: .92rem; }
+.upd-text span { color: var(--muted); font-size: .85rem; }
+.upd-actions { display: flex; gap: 8px; flex-shrink: 0; }
+@keyframes updIn { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 860px) {
+  .upd-pop { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .upd-card { flex-wrap: wrap; }
+  .upd-actions { width: 100%; }
+  .upd-actions .btn { flex: 1; }
+}

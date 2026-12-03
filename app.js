@@ -702,40 +702,58 @@ function drawAppInfo(ready) {
 drawAppInfo(false);
 
 if ("serviceWorker" in navigator) {
+  // ---- Updates: a new version downloads in the background, then a popup asks the user ----
+  let waitingWorker = null, reloading = false;
+  const showUpdatePopup = (worker) => {
+    waitingWorker = worker;
+    if ($("#updPop")) return;
+    const pop = document.createElement("div");
+    pop.id = "updPop"; pop.className = "upd-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-live", "polite");
+    pop.innerHTML = `<div class="upd-card">
+      <div class="upd-icon">⬆️</div>
+      <div class="upd-text"><b>${t("A new update for CivilHub is ready", "May bagong update ang CivilHub")}</b>
+        <span>${t("New content and fixes. Your notes, grades and saved pages stay safe.", "Bagong laman at mga ayos. Ligtas pa rin ang notes, grades at saved pages mo.")}</span></div>
+      <div class="upd-actions"><button class="btn" id="updNow">${t("Update now", "I-update ngayon")}</button>
+        <button class="btn ghost" id="updLater">${t("Later", "Mamaya")}</button></div></div>`;
+    document.body.appendChild(pop);
+    $("#updNow").onclick = () => {
+      $("#updNow").disabled = true; $("#updNow").textContent = t("Updating…", "Ina-update…");
+      if (typeof PAPER !== "undefined" && PAPER.dirty) window.snapPaper?.("update");   // keep unsaved paper in My Notes › History
+      waitingWorker && waitingWorker.postMessage("skipWaiting");
+    };
+    $("#updLater").onclick = () => pop.remove();   // asks again next time the app opens or comes back
+  };
+
   navigator.serviceWorker.register("sw.js").then((reg) => {
     navigator.serviceWorker.ready.then(() => drawAppInfo(true));
-    // A new version was downloaded → apply it automatically (no button to tap).
-    const applyUpdate = (worker) => worker.postMessage("skipWaiting");
-    if (reg.waiting && navigator.serviceWorker.controller) applyUpdate(reg.waiting);
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdatePopup(reg.waiting);
     reg.addEventListener("updatefound", () => {
       const nw = reg.installing;
       nw.addEventListener("statechange", () => {
-        if (nw.state === "installed" && navigator.serviceWorker.controller) applyUpdate(nw);
+        if (nw.state === "installed" && navigator.serviceWorker.controller) showUpdatePopup(nw);
       });
     });
-    // Look for a new version when the app opens and whenever it comes back to the screen.
-    const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+    // Look for a new version when the app opens, when it comes back to the screen, and every 30 minutes.
+    const check = () => {
+      if (!navigator.onLine) return;
+      reg.update().catch(() => {});
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdatePopup(reg.waiting);
+    };
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
     setInterval(check, 30 * 60 * 1000);
   }).catch(() => drawAppInfo(false));
 
-  // Reload into the new version — but never while the user is writing on the paper.
-  let reloading = false;
-  const reloadNow = () => {
+  // The user tapped "Update now": the new version took over, so reload into it.
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reloading) return;
     reloading = true;
     sessionStorage.setItem("civilhub:justUpdated", "1");
     location.reload();
-  };
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (location.hash.split("/")[0] !== "#scratch") return reloadNow();
-    window.addEventListener("hashchange", reloadNow, { once: true });
   });
   if (sessionStorage.getItem("civilhub:justUpdated")) {
     sessionStorage.removeItem("civilhub:justUpdated");
     setTimeout(() => toast(t("✔ CivilHub updated to the latest version.", "✔ Na-update na ang CivilHub sa pinakabagong version."), 3500), 400);
   }
 }
-
 // Ask the browser to keep saved notes even when the phone is low on space.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
