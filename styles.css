@@ -467,7 +467,7 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
 
 /* Topic lessons */
 .topic-list .tlink { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }
-.topic-list .tlink:hover { color: var(--accent, #2563eb); border-bottom-color: currentColor; }
+.topic-list .tlink:hover { color: var(--accent); border-bottom-color: currentColor; }
 .topic-list .done .tlink { text-decoration: line-through; color: var(--muted); }
 .lesson-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
 .lesson-actions .chip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -477,3 +477,28 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
 .lesson-sec .tex { overflow-x: auto; }
 .lesson-tip { border-left: 4px solid #f59e0b; }
 .lesson-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 6px; }
+
+/* Study handouts */
+.handout-card .ho-icon { font-size: 28px; margin-bottom: 4px; }
+.handout-card .meta { display: block; margin-top: 8px; }
+.res-h { margin: 22px 0 6px; }
+.ho-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.handout { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px 32px; max-width: 860px; }
+.ho-head { border-bottom: 3px solid var(--accent); padding-bottom: 12px; margin-bottom: 8px; }
+.ho-brand { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.ho-sec { margin-top: 18px; break-inside: avoid; }
+.ho-sec h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.ho-sec ul { margin: 6px 0 6px 20px; }
+.ho-sec .tex { margin: 8px 0; overflow-x: auto; }
+.ho-tbl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+.ho-tbl th, .ho-tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.ho-tbl th { background: var(--accent-soft); }
+.ho-foot { margin-top: 22px; font-size: 12px; opacity: .6; text-align: center; }
+@media print {
+  .topbar, .sidebar, .bottom-nav, .no-print, #toast { display: none !important; }
+  body, .main { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; }
+  .handout { border: 0; padding: 0; max-width: none; color: #000; background: #fff; }
+  .handout * { color: #000 !important; }
+  .ho-tbl th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @page { size: A4; margin: 16mm; }
+}

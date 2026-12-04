@@ -118,7 +118,6 @@ const views = {
     const s = subjById[id];
     if (!s) return views.notFound();
     const p = subjectProgress(s);
-    const books = BOOKS.filter((b) => b.subject === id);
     const nq = QUIZ.filter((q) => q.s === id).length;
     const grp = GROUPS.find((g) => g.id === s.group);
     return `
@@ -140,8 +139,7 @@ const views = {
       ${window.subjectExtras ? subjectExtras(id) : ""}
       <h2>Formulas (${s.formulas.length})</h2>
       <div class="formula-list">${ALL_FORMULAS.filter((f) => f.subject === id).map(formulaCard).join("")}</div>
-      <h2>Recommended references</h2>
-      ${books.length ? bookTable(books, false) : `<p class="empty">See the Books & Resources page.</p>`}`;
+      ${window.handoutsFor ? handoutsFor(id) : ""}`;
   },
 
   formulas() {
@@ -614,7 +612,7 @@ function route() {
   app.innerHTML = html;
   window.scrollTo(0, 0);
 
-  const navKey = name === "subject" ? "subjects" : name;
+  const navKey = ["subject", "lesson", "books", "handout"].includes(name) ? "subjects" : name;
   $$("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
   $("#sidebar").classList.remove("open");
 
