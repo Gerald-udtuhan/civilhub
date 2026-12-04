@@ -464,3 +464,16 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
 
 /* Long pages: skip layout and paint of cards that are off screen. */
 .tcard, .card.calc { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+
+/* Topic lessons */
+.topic-list .tlink { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }
+.topic-list .tlink:hover { color: var(--accent, #2563eb); border-bottom-color: currentColor; }
+.topic-list .done .tlink { text-decoration: line-through; color: var(--muted); }
+.lesson-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.lesson-actions .chip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.lesson-sec { margin-bottom: 14px; }
+.lesson-sec h3 { margin-bottom: 8px; }
+.lesson-sec p { line-height: 1.65; }
+.lesson-sec .tex { overflow-x: auto; }
+.lesson-tip { border-left: 4px solid #f59e0b; }
+.lesson-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 6px; }
