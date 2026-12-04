@@ -1,4 +1,8 @@
+/*! CivilHub — Copyright (c) 2026 Gerald Udtuhan. All Rights Reserved.
+    Proprietary. No copying, redistribution, or derivative/clone without
+    written permission. See LICENSE. */
 // CivilHub app: hash router + views.
+console.info("%cCivilHub © 2026 Gerald Udtuhan — All Rights Reserved. Proprietary code; copying or cloning is prohibited.", "color:#2563eb;font-weight:bold");
 const app = document.getElementById("app");
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
