@@ -12,6 +12,7 @@
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v51", "2026-12-04", "Faster pages: Formula Bank opens instantly (formulas load as you scroll), lighter Study Tracker and Calculators. The ★ save button on the Formula Bank works again.", "Mas mabilis na pages: agad nang bumubukas ang Formula Bank (naglo-load ang formulas habang nag-i-scroll), mas magaan ang Study Tracker at Calculators. Gumagana na ulit ang ★ save sa Formula Bank."],
     ["v50", "2026-12-04", "New Practice page: separate Quiz mode and Exam mode, subject > topic > items > timer pickers, and type-a-coverage Generate.", "Bagong Practice page: hiwalay na Quiz mode at Exam mode, subject > topic > items > timer na pickers, at i-type ang coverage tapos Generate."],
     ["v49", "2026-12-04", "Android: “📲 Add to Home” in Opera GX and other browsers opens Chrome to install in one tap.", "Android: ang “📲 Add to Home” sa Opera GX at ibang browser ay nagbubukas ng Chrome para ma-install sa isang tap."],
     ["v48", "2026-12-04", "Phone: “📲 Add to Home” button in the header with steps for each browser.", "Phone: “📲 Add to Home” button sa header na may steps para sa bawat browser."],

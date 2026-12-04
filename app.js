@@ -29,11 +29,30 @@ function subjectProgress(s) {
 }
 
 // ---------- KaTeX ----------
+// Formulas are typeset only when they come near the screen, and each result is cached,
+// so pages with hundreds of formulas open at once.
+const texCache = new Map();
+function typeset(el) {
+  if (el.dataset.done) return;
+  el.dataset.done = 1;
+  const tex = el.dataset.tex;
+  let html = texCache.get(tex);
+  if (html == null) {
+    try { html = katex.renderToString(tex, { displayMode: true, throwOnError: false }); }
+    catch { html = esc(tex); }
+    texCache.set(tex, html);
+  }
+  el.innerHTML = html;
+}
+const texObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting && window.katex) { texObserver.unobserve(e.target); typeset(e.target); }
+    }), { rootMargin: "800px 0px" })
+  : null;
 function renderMath(root = app) {
   if (!window.katex) { setTimeout(() => renderMath(root), 150); return; }
-  $$(".tex[data-tex]", root).forEach((el) => {
-    try { katex.render(el.dataset.tex, el, { displayMode: true, throwOnError: false }); }
-    catch { el.textContent = el.dataset.tex; }
+  $$(".tex[data-tex]:not([data-done])", root).forEach((el) => {
+    if (texObserver) texObserver.observe(el); else typeset(el);
   });
 }
 const formulaCard = (fm) => `
@@ -44,14 +63,16 @@ const formulaCard = (fm) => `
     <div class="ftag">${esc(subjById[fm.subject].name)}</div>
   </div>`;
 
-function bindStars(root = app) {
-  $$("[data-star]", root).forEach((b) => b.addEventListener("click", () => {
-    const k = b.dataset.star;
-    if (stars[k]) delete stars[k]; else stars[k] = true;
-    store.set("stars", stars);
-    b.classList.toggle("on", !!stars[k]);
-  }));
-}
+// One click handler for every ★ button (it used to be bound twice, so a tap did nothing).
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-star]");
+  if (!b) return;
+  const k = b.dataset.star;
+  if (stars[k]) delete stars[k]; else stars[k] = true;
+  store.set("stars", stars);
+  b.classList.toggle("on", !!stars[k]);
+});
+function bindStars() {}
 
 // ---------- views ----------
 const views = {
@@ -220,7 +241,7 @@ const views = {
       <div class="progress" style="height:10px;margin-bottom:20px"><span style="width:${op.pct}%"></span></div>
       <div class="grid">${SUBJECTS.map((s) => {
         const p = subjectProgress(s);
-        return `<div class="card"><div class="subject-head"><span class="icon" style="background:${s.color}">${s.icon}</span><h3>${esc(s.name)}</h3></div>
+        return `<div class="card tcard"><div class="subject-head"><span class="icon" style="background:${s.color}">${s.icon}</span><h3>${esc(s.name)}</h3></div>
           ${topicList(s)}<div class="progress"><span style="width:${p.pct}%"></span></div><div class="meta"><b>${p.pct}%</b> · ${p.n}/${p.total} done</div>${bestQuizLine(s.id)}</div>`;
       }).join("")}</div>
       <p style="margin-top:20px"><button class="btn ghost" id="resetTracker">Reset tracker</button></p>`;
@@ -595,13 +616,33 @@ function route() {
 
   // page-specific wiring
   if (name === "formulas") {
+    // Show the list in pages of 60 cards; the next page is added as you scroll near the end.
+    const PAGE = 60, box = $("#flist");
+    let list = [], shown = 0, more;
+    const addPage = () => {
+      const next = list.slice(shown, shown + PAGE);
+      shown += next.length;
+      if (more) more.remove();
+      box.insertAdjacentHTML("beforeend", next.map(formulaCard).join(""));
+      if (shown < list.length) {
+        box.insertAdjacentHTML("beforeend", `<button class="btn more-btn" id="fmore" style="grid-column:1/-1">${t("Show more", "Ipakita pa")} (${list.length - shown})</button>`);
+        more = $("#fmore"); more.onclick = addPage;
+        if (moreObs) moreObs.observe(more);
+      } else more = null;
+      renderMath(box);
+    };
+    const moreObs = "IntersectionObserver" in window
+      ? new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { moreObs.unobserve(e.target); addPage(); } }), { rootMargin: "1200px 0px" })
+      : null;
     const draw = () => {
       const q = $("#fq").value.toLowerCase(), s = $("#fs").value;
-      const list = ALL_FORMULAS.filter((f) => (!s || (s === "__star" ? stars[f.key] : f.subject === s)) && f.name.toLowerCase().includes(q));
-      $("#flist").innerHTML = list.length ? list.map(formulaCard).join("") : `<p class="empty">No formulas match.</p>`;
-      renderMath($("#flist")); bindStars($("#flist"));
+      list = ALL_FORMULAS.filter((f) => (!s || (s === "__star" ? stars[f.key] : f.subject === s)) && f.name.toLowerCase().includes(q));
+      shown = 0; more = null; box.innerHTML = "";
+      if (!list.length) { box.innerHTML = `<p class="empty">No formulas match.</p>`; return; }
+      addPage();
     };
-    $("#fq").oninput = draw; $("#fs").onchange = draw; draw();
+    let ft; $("#fq").oninput = () => { clearTimeout(ft); ft = setTimeout(draw, 150); };
+    $("#fs").onchange = draw; draw();
   }
   if (name === "calculators") {
     $$("form[data-calc]").forEach((form) => {

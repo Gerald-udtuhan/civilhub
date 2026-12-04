@@ -461,3 +461,6 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
 .px-bar i { display: block; height: 100%; background: var(--accent); transition: width .25s linear; }
 .mock-clock.low { color: #ef4444; }
 @media (max-width: 600px) { .px-modes { grid-template-columns: 1fr; } }
+
+/* Long pages: skip layout and paint of cards that are off screen. */
+.tcard, .card.calc { content-visibility: auto; contain-intrinsic-size: auto 420px; }
