@@ -502,3 +502,17 @@ pre.nview { white-space: pre-wrap; word-break: break-word; max-height: 360px; ov
   .ho-tbl th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { size: A4; margin: 16mm; }
 }
+
+/* My Q&A */
+#qaForm .field { margin-bottom: 10px; }
+#qaForm textarea, #qaForm input, .qa-play textarea { width: 100%; }
+.qa-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+.qa-item { margin-top: 12px; }
+.qa-verdict { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border-left: 4px solid var(--line); background: var(--accent-soft); }
+.qa-verdict.good { border-color: var(--good); }
+.qa-verdict.warn { border-color: #f59e0b; }
+.qa-verdict.bad { border-color: var(--bad); }
+.qa-src details { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.qa-src summary { cursor: pointer; }
+.qa-src p { margin: 6px 0 0; font-size: 14px; }
+.qa-src mark { background: #fde68a; color: #111; border-radius: 3px; padding: 0 2px; }

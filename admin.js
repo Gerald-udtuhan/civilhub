@@ -9,9 +9,10 @@
     ["month", "Last 30 days", "Huling 30 araw"],
     ["all", "All time", "Lahat"],
   ];
-  const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "tracker"];
+  const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "myqa", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v55", "2026-12-05", "New: My Q&A. Write your own questions and answers, practise them, and check each answer against the handouts and lessons (shows the matching passage).", "Bago: My Q&A. Gumawa ng sariling tanong at sagot, i-practice, at i-check ang sagot sa handouts at lessons (ipinapakita ang tugmang bahagi)."],
     ["v54", "2026-12-05", "Subjects, Notes & Resources are now one page. New: 11 printable study handouts (math, physics, chemistry, mechanics, CE course map, PRC exam guide, FE/PE guide, PHIVOLCS hazards, DPWH standards, Eurocodes, PH laws) with Save as PDF. Topics and lessons no longer show outside links; books and websites are only in Resources.", "Iisang page na ang Subjects, Notes & Resources. Bago: 11 study handouts na puwedeng i-print (math, physics, chemistry, mechanics, CE course map, PRC exam guide, FE/PE guide, PHIVOLCS hazards, DPWH standards, Eurocodes, batas ng PH) na may Save as PDF. Wala nang outside links sa topics at lessons; nasa Resources na lang ang libro at websites."],
     ["v53", "2026-12-05", "Every topic now has its own lesson: tap a topic name for an overview, key points, key formulas and a board-exam tip (716 lessons). Book and website links are now under Resources.", "May sariling lesson na ang bawat topic: i-tap ang pangalan ng topic para sa overview, key points, key formulas at board-exam tip (716 lessons). Ang mga link ng libro at website ay nasa Resources na."],
     ["v51", "2026-12-04", "Faster pages: Formula Bank opens instantly (formulas load as you scroll), lighter Study Tracker and Calculators. The ★ save button on the Formula Bank works again.", "Mas mabilis na pages: agad nang bumubukas ang Formula Bank (naglo-load ang formulas habang nag-i-scroll), mas magaan ang Study Tracker at Calculators. Gumagana na ulit ang ★ save sa Formula Bank."],

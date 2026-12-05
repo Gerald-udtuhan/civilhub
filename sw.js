@@ -1,6 +1,6 @@
 // CivilHub service worker — makes the whole app work offline.
 // Bump VERSION whenever you change any app file, so phones download the new version.
-const VERSION = "civilhub-v54";
+const VERSION = "civilhub-v55";
 
 const APP_FILES = [
   "./",
@@ -50,7 +50,7 @@ const APP_FILES = [
   "./tq16.js",
   "./tq17.js",
   "./calcs2.js",
-  "./ref.js", "./stats.js", "./admin.js", "./split.js", "./custom.js", "./practice.js", "./lessons-1.js", "./lessons-2.js", "./lessons-3.js", "./lessons-4.js", "./lessons-5.js", "./lessons-6.js", "./lessons-7.js", "./lessons-8.js", "./lessons-9.js", "./lessons-10.js", "./lessons-11.js", "./lessons-12.js", "./lessons.js", "./handouts-data.js", "./handouts.js",
+  "./ref.js", "./stats.js", "./admin.js", "./split.js", "./custom.js", "./practice.js", "./lessons-1.js", "./lessons-2.js", "./lessons-3.js", "./lessons-4.js", "./lessons-5.js", "./lessons-6.js", "./lessons-7.js", "./lessons-8.js", "./lessons-9.js", "./lessons-10.js", "./lessons-11.js", "./lessons-12.js", "./lessons.js", "./handouts-data.js", "./handouts.js", "./myqa.js",
   "./calc.js",
   "./app.js",
   "./manifest.webmanifest",
