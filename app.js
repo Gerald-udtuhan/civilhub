@@ -267,13 +267,25 @@ const views = {
     const fr = ALL_FORMULAS.filter((f) => (f.name + " " + subjById[f.subject].name).toLowerCase().includes(needle));
     const tr = SUBJECTS.flatMap((s) => s.topics.filter((t) => t.toLowerCase().includes(needle)).map((t) => ({ s, t })));
     const nr = SUBJECTS.flatMap((s) => [...new Set([...sNotes(s), ...s.notes, ...((FIL[s.id] || {}).n || [])])].filter((n) => n.toLowerCase().includes(needle)).map((n) => ({ s, n })));
+    // Lessons and handouts: show a short piece of text around the first match.
+    const cut = (txt) => { const i = txt.toLowerCase().indexOf(needle); return i < 0 ? null : (i > 70 ? "…" : "") + txt.slice(Math.max(0, i - 70), i + needle.length + 110) + (i + needle.length + 110 < txt.length ? "…" : ""); };
+    const lr = [], hr = [];
+    if (window.lessonFor) for (const s of SUBJECTS) s.topics.forEach((tp, i) => {
+      const L = lessonFor(s.id, tp); if (!L || lr.length >= 60) return;
+      const c = cut([L[0], ...(L[1] || []), L[3] || ""].join(" · ")); if (c) lr.push({ s, tp, i, c });
+    });
+    for (const h of window.HANDOUTS || []) for (const sec of h.sections) {
+      const c = cut([sec.h, sec.p || "", ...(sec.ul || []), ...((sec.tbl || []).map((r) => r.join(" — ")))].join(" · ")); if (c) hr.push({ h, sec, c });
+    }
     const hl = (txt) => esc(txt).replace(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), (m) => `<mark>${m}</mark>`);
     return `<h1>Search: “${esc(q)}”</h1>
-      <p class="lead">${fr.length} formulas · ${tr.length} topics · ${nr.length} notes</p>
-      ${tr.length ? `<h2>Topics</h2><div class="card"><ul class="notes">${tr.map(({ s, t }) => `<li><a href="#subject/${s.id}">${hl(t)}</a> <span class="meta">— ${esc(s.name)}</span></li>`).join("")}</ul></div>` : ""}
+      <p class="lead">${fr.length} formulas · ${tr.length} topics · ${lr.length}${lr.length >= 60 ? "+" : ""} lessons · ${hr.length} handouts · ${nr.length} notes</p>
+      ${tr.length ? `<h2>Topics</h2><div class="card"><ul class="notes">${tr.map(({ s, t }) => `<li><a href="#lesson/${s.id}~${s.topics.indexOf(t)}">${hl(t)}</a> <span class="meta">— ${esc(s.name)}</span></li>`).join("")}</ul></div>` : ""}
+      ${lr.length ? `<h2>Lessons</h2><div class="card"><ul class="notes">${lr.map(({ s, tp, i, c }) => `<li><a href="#lesson/${s.id}~${i}"><b>${esc(tp)}</b></a> <span class="meta">— ${esc(s.name)}</span><br><span class="meta">${hl(c)}</span></li>`).join("")}</ul></div>` : ""}
+      ${hr.length ? `<h2>Handouts</h2><div class="card"><ul class="notes">${hr.map(({ h, sec, c }) => `<li><a href="#handout/${h.id}"><b>${esc(h.title)}</b> › ${esc(sec.h)}</a><br><span class="meta">${hl(c)}</span></li>`).join("")}</ul></div>` : ""}
       ${nr.length ? `<h2>Notes</h2><div class="card"><ul class="notes">${nr.map(({ s, n }) => `<li>${hl(n)} <a class="meta" href="#subject/${s.id}">${esc(s.name)}</a></li>`).join("")}</ul></div>` : ""}
       ${fr.length ? `<h2>Formulas</h2><div class="formula-list">${fr.map(formulaCard).join("")}</div>` : ""}
-      ${!fr.length && !tr.length && !nr.length ? `<p class="empty">${t("No results found. Try another keyword.", "Walang nahanap. Subukan ang ibang keyword.")}</p>` : ""}`;
+      ${!fr.length && !tr.length && !nr.length && !lr.length && !hr.length ? `<p class="empty">${t("No results found. Try another keyword.", "Walang nahanap. Subukan ang ibang keyword.")}</p>` : ""}`;
   },
 
   notFound() { return `<h1>Page not found</h1><p><a href="#home">Go home</a></p>`; },

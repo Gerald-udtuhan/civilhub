@@ -20,8 +20,14 @@
     .replace(/[′’']/g, "").replace(/[²₂]/g, "2").replace(/[³₃]/g, "3").replace(/[₄⁴]/g, "4").replace(/[⁰₀]/g, "0").replace(/[¹₁]/g, "1")
     .replace(/[^a-z0-9.%\s-]/g, " ");
   const stem = (w) => w.length > 4 ? w.replace(/(ing|ies|es|s|ed)$/, "") : w;
-  const terms = (s) => norm(s).split(/[\s-]+/).map((w) => w.replace(/^\.+|\.+$/g, ""))
-    .filter((w) => w && (/\d/.test(w) || (w.length >= 3 && !STOP.has(w)))).map((w) => (/\d/.test(w) ? w.replace(/%$/, "") : stem(w)));
+  // Short labels like "Class P", "Type I" or "Zone 4" become one word ("classp") so they still count.
+  const LABEL = /\b(class|type|grade|zone|level|item|profile|category|group)\s*:?\s+([a-z0-9]{1,3})\b/g;
+  const terms = (s) => {
+    const n = norm(s);
+    return n.split(/[\s-]+/).map((w) => w.replace(/^\.+|\.+$/g, ""))
+      .filter((w) => w && (/\d/.test(w) || (w.length >= 3 && !STOP.has(w)))).map((w) => (/\d/.test(w) ? w.replace(/%$/, "") : stem(w)))
+      .concat([...n.matchAll(LABEL)].map((m) => m[1] + m[2]));
+  };
   const nums = (s) => (norm(s).match(/\d+(?:\.\d+)?/g) || []);
 
   // ---------- source passages (built once, on first check) ----------
@@ -34,7 +40,8 @@
       // A section split into rows/bullets is only shown, never graded (it contains every row's answer).
       corpus.push({ label, href, txt, ctx: h.title, whole: true, parts: !!((s.tbl && s.tbl.length > 1) || (s.ul && s.ul.length)) });
       // Single table rows and bullets too, so one row can be matched on its own (e.g. "Item 311").
-      (s.tbl || []).slice(1).forEach((r) => corpus.push({ label, href, ctx, txt: r.map((c, j) => `${s.tbl[0][j]}: ${c}`).join(" — ") }));
+      (s.tbl || []).slice(1).forEach((r) => corpus.push({ label, href, ctx, txt: r.map((c, j) => `${s.tbl[0][j]}: ${c}`).join(" — "),
+        cells: r.map((c, j) => ({ h: s.tbl[0][j], v: c })) }));
       (s.ul || []).forEach((x) => corpus.push({ label, href, ctx, txt: x }));
     }
     const L = window.LESSONS || {};
@@ -73,11 +80,22 @@
     const gradable = scored.filter((x) => !x.p.parts);
     if (!gradable.length) return { verdict: "none", hits: [] };
     const near = gradable.filter((x, i) => i < 5 && x.score >= gradable[0].score * 0.8);
+    const qset = new Set(qt);
     const best = near.map(({ p }) => {
-      const found = at.filter((w) => p.set.has(w));
+      // Table row: if the question names a column (e.g. "Eurocode"), compare only with that column
+      // and the row label, so the answer from the next column (e.g. NSCP) does not count.
+      let set = p.set, pn = p.nums;
+      if (p.cells) {
+        const cols = p.cells.slice(1).filter((c) => terms(c.h).some((w) => qset.has(w)));
+        if (cols.length && cols.length < p.cells.length - 1) {
+          const txt = [p.cells[0].v, ...cols.map((c) => c.v)].join(" ");
+          set = new Set(terms(txt)); pn = new Set(nums(txt));
+        }
+      }
+      const found = at.filter((w) => set.has(w));
       const wTot = at.reduce((s, w) => s + idf(w), 0) || 1;
       const wHit = found.reduce((s, w) => s + idf(w), 0);
-      const an = nums(a), numHit = an.filter((n) => p.nums.has(n)), numMiss = an.filter((n) => !p.nums.has(n));
+      const an = nums(a), numHit = an.filter((n) => pn.has(n)), numMiss = an.filter((n) => !pn.has(n));
       return { p, cover: wHit / wTot, found, an, numHit, numMiss };
     }).sort((x, y) => (y.cover + y.numHit.length * 0.2) - (x.cover + x.numHit.length * 0.2))[0];
 
