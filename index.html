@@ -145,5 +145,29 @@
   <script src="ref.js"></script>
   <script src="admin.js"></script>
   <script src="stats.js"></script>
+  <!-- Load watchdog: if the app has not drawn anything after 8 s (e.g. a broken offline copy), offer a one-tap repair.
+       Plain old JavaScript on purpose, so it still runs when the app's own scripts fail. Saved data is kept. -->
+  <script>
+    (function () {
+      if (/[?&]fresh=/.test(location.search) && history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
+      setTimeout(function () {
+        var app = document.getElementById("app");
+        if (!app || app.children.length) return;
+        var box = document.createElement("div");
+        box.style.cssText = "position:fixed;inset:auto 12px 90px 12px;z-index:9999;background:#171e2e;color:#e6e9f2;border:2px solid #6d9bff;border-radius:12px;padding:16px;font:15px system-ui,sans-serif";
+        box.innerHTML = "<b>CivilHub did not load / Hindi nag-load ang CivilHub</b><p style='margin:8px 0'>Tap Repair to download a fresh copy. Your notes, grades and questions are kept.<br>Pindutin ang Repair para mag-download ng bagong kopya. Hindi mabubura ang notes, grades at tanong mo.</p><button id='wdFix' style='padding:10px 16px;border:0;border-radius:8px;background:#6d9bff;color:#fff;font-weight:700'>🔧 Repair app</button>";
+        document.body.appendChild(box);
+        document.getElementById("wdFix").onclick = function () {
+          this.disabled = true; this.textContent = "Repairing…";
+          var done = function () { location.replace(location.pathname + "?fresh=" + Date.now()); };
+          var jobs = [];
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)
+            jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+          if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+          Promise.all(jobs).then(done, done);
+        };
+      }, 8000);
+    })();
+  </script>
 </body>
 </html>

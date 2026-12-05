@@ -815,6 +815,16 @@ function drawAppInfo(ready) {
 }
 drawAppInfo(false);
 
+// Repair: remove the offline copy of the app and download it fresh. Saved notes, grades and questions are kept
+// (they are in localStorage, not in the offline cache).
+window.repairApp = async () => {
+  try {
+    if ("serviceWorker" in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+  } catch {}
+  location.replace(location.pathname + "?fresh=" + Date.now());
+};
+
 if ("serviceWorker" in navigator) {
   // ---- Updates: a new version downloads in the background, then a popup asks the user ----
   let waitingWorker = null, reloading = false;
@@ -840,7 +850,12 @@ if ("serviceWorker" in navigator) {
 
   navigator.serviceWorker.register("sw.js").then((reg) => {
     navigator.serviceWorker.ready.then(() => drawAppInfo(true));
-    if (reg.waiting && navigator.serviceWorker.controller) showUpdatePopup(reg.waiting);
+    // A version downloaded earlier is still waiting (the user tapped "Later" or closed the app):
+    // apply it now, while the app has just opened and nothing is being edited. Only once per session, to avoid loops.
+    if (reg.waiting && navigator.serviceWorker.controller) {
+      if (!sessionStorage.getItem("civilhub:autoUpd")) { sessionStorage.setItem("civilhub:autoUpd", "1"); reg.waiting.postMessage("skipWaiting"); }
+      else showUpdatePopup(reg.waiting);
+    }
     reg.addEventListener("updatefound", () => {
       const nw = reg.installing;
       nw.addEventListener("statechange", () => {

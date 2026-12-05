@@ -264,11 +264,22 @@ views.install = () => {
       t("It opens in its own window and appears in the Start menu / Applications.", "Bubukas ito sa sariling window at lalabas sa Start menu / Applications.")], !ios && !android)}
     <section class="card"><h3>💡 ${t("Good to know", "Dapat malaman")}</h3><ul>
       <li>${t("Your notes, grades and saved pages stay on this device. Use <a href=\"#mynotes\">My Notes → Backup</a> to move them to another device.", "Nasa device na ito ang notes, grades at saved pages mo. Gamitin ang <a href=\"#mynotes\">My Notes → Backup</a> para ilipat sa ibang device.")}</li>
-      <li>${t("When a new version is ready, a popup asks you to “Update now” or “Later”.", "Kapag may bagong version, may popup na magtatanong: “I-update ngayon” o “Mamaya”.")}</li>
+      <li>${t("When a new version is ready, a popup asks you to “Update now” or “Later”. If you choose Later, it updates by itself the next time you open the app.", "Kapag may bagong version, may popup na magtatanong: “I-update ngayon” o “Mamaya”. Kapag Mamaya, kusa itong mag-a-update sa susunod na buksan mo ang app.")}</li>
       <li>${t("CivilHub counts visits anonymously (no cookies, no personal data) so we know how many students use it.", "Anonymous na binibilang ng CivilHub ang mga bisita (walang cookies, walang personal data) para malaman kung ilang estudyante ang gumagamit.")}</li>
-      <li>${t("Only links to outside sites (like MIT OCW) need the internet.", "Ang mga link lang papunta sa ibang website (gaya ng MIT OCW) ang kailangan ng internet.")}</li></ul></section>`;
+      <li>${t("Only links to outside sites (like MIT OCW) need the internet.", "Ang mga link lang papunta sa ibang website (gaya ng MIT OCW) ang kailangan ng internet.")}</li></ul></section>
+    <section class="card"><h3>🔧 ${t("App not working right?", "May problema sa app?")}</h3>
+      <p>${t("If pages look old, broken or do not open, repair the app. It downloads a fresh copy (needs internet). Your notes, grades and questions are kept.",
+        "Kung luma, sira o ayaw bumukas ang mga page, i-repair ang app. Magda-download ito ng bagong kopya (kailangan ng internet). Hindi mabubura ang notes, grades at mga tanong mo.")}</p>
+      <button class="btn ghost" id="repairBtn">🔧 ${t("Repair app", "I-repair ang app")}</button></section>`;
 };
 EXTRA_INIT.install = async () => {
+  const rb = $("#repairBtn");
+  if (rb) rb.onclick = () => {
+    if (!navigator.onLine) { toast(t("Connect to the internet first.", "Kumonekta muna sa internet.")); return; }
+    if (!confirm(t("Repair CivilHub? It reloads and downloads a fresh copy. Your saved data is kept.", "I-repair ang CivilHub? Magre-reload ito at magda-download ng bagong kopya. Hindi mabubura ang saved data mo."))) return;
+    rb.disabled = true; rb.textContent = t("Repairing…", "Nire-repair…");
+    repairApp();
+  };
   const st = $("#offState"); if (!st || !("serviceWorker" in navigator) || !window.isSecureContext) return;
   try {
     await navigator.serviceWorker.ready;
