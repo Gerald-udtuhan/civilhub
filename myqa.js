@@ -143,6 +143,161 @@
       <p class="meta">${t("Automatic word matching, not a teacher. Always read the source to be sure.", "Awtomatikong pagtutugma ng salita, hindi guro. Basahin pa rin ang source para sigurado.")}</p>`;
   }
 
+  // ---------- practice (shared by My Q&A and topic pages) ----------
+  // How much of the saved answer appears in what the student typed (words and numbers).
+  const quickMatch = (typed, saved) => {
+    const st = [...new Set(terms(saved))]; if (!st.length || !typed.trim()) return null;
+    const tt = new Set(terms(typed)), sn = nums(saved), tn = new Set(nums(typed));
+    const cover = st.filter((w) => tt.has(w)).length / st.length;
+    const numOk = sn.every((n) => tn.has(n));
+    return cover >= 0.6 && numOk ? "good" : cover >= 0.3 && numOk ? "warn" : "bad";
+  };
+
+  // One question at a time: type an answer, see the saved answer, mark yourself, optionally check the source.
+  // endHTML is added to the final score card (e.g. a link to the built-in topic quiz).
+  function practise(play, list, endHTML = "") {
+    const deck = [...list].sort(() => Math.random() - 0.5);
+    let i = 0, right = 0;
+    const show = () => {
+      if (i >= deck.length) {
+        play.innerHTML = `<div class="card qa-play"><h3>🏁 ${t("Done!", "Tapos!")} ${right}/${deck.length} ${t("marked correct", "minarkahang tama")}</h3>
+          ${endHTML}<div class="qa-btns"><button class="btn ghost" id="qaAgain">🔁 ${t("Again", "Ulitin")}</button><button class="btn ghost" id="qaClose">${t("Close", "Isara")}</button></div></div>`;
+        $("#qaAgain").onclick = () => practise(play, list, endHTML);
+        $("#qaClose").onclick = () => (play.innerHTML = "");
+        return;
+      }
+      const it = deck[i];
+      play.innerHTML = `<div class="card qa-play">
+        <div class="meta">${t("Question", "Tanong")} ${i + 1} / ${deck.length}${it.topic ? " · " + esc(it.topic) : ""}</div>
+        <h3>❓ ${esc(it.q)}</h3>
+        <textarea id="qaTry" rows="2" placeholder="${t("Type your answer…", "I-type ang sagot mo…")}"></textarea>
+        <div class="qa-btns"><button class="btn" id="qaReveal">${t("Show answer", "Ipakita ang sagot")}</button></div>
+        <div id="qaAns"></div></div>`;
+      $("#qaReveal").onclick = () => {
+        const m = quickMatch($("#qaTry").value, it.a);
+        const hint = m === "good" ? `<div class="qa-verdict good">✅ ${t("Your answer matches the saved answer.", "Tugma ang sagot mo sa naka-save na sagot.")}</div>`
+          : m === "warn" ? `<div class="qa-verdict warn">⚠️ ${t("Partly matches. Compare carefully.", "Bahagyang tugma. Ikumpara nang mabuti.")}</div>`
+          : m === "bad" ? `<div class="qa-verdict bad">❌ ${t("Does not match the saved answer.", "Hindi tugma sa naka-save na sagot.")}</div>` : "";
+        $("#qaAns").innerHTML = `${hint}<p><b>${t("Answer", "Sagot")}:</b> ${esc(it.a)}</p>
+          <div class="qa-btns">
+            <button class="btn" id="qaRight">✅ ${t("I got it", "Tama ako")}</button>
+            <button class="btn ghost" id="qaWrong">❌ ${t("I missed it", "Mali ako")}</button>
+            <button class="btn ghost" id="qaSrc">🔍 ${t("Check in handouts", "I-check sa handouts")}</button>
+          </div><div id="qaSrcBox"></div>`;
+        $("#qaRight").onclick = () => { right++; i++; show(); };
+        $("#qaWrong").onclick = () => { i++; show(); };
+        $("#qaSrc").onclick = () => ($("#qaSrcBox").innerHTML = resultHTML(check(it.q, it.a)));
+      };
+      play.scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#qaTry").focus({ preventScroll: true });
+    };
+    show();
+  }
+
+  // ---------- my lesson + my questions on each topic page ----------
+  let myLessons = store.get("mylesson", {}); // { "sid|topic": text }
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const topicItems = (key) => items.filter((x) => x.tkey === key);
+
+  const _lessonInit = EXTRA_INIT.lesson;
+  EXTRA_INIT.lesson = (arg) => {
+    _lessonInit(arg);
+    const [sid, ix] = String(arg || "").split("~");
+    const s = subjById[sid], i = +ix;
+    const nav = document.querySelector("#lessonBox .lesson-nav");
+    if (!s || !nav) return;
+    const name = s.topics[i], key = `${sid}|${name}`, label = `${s.name} › ${name}`;
+    const nextTopic = i + 1 < s.topics.length ? `<a class="btn ghost" href="#lesson/${sid}~${i + 1}">${t("Next topic", "Susunod na topic")}: ${esc(s.topics[i + 1])} →</a>` : "";
+    const quizLink = `<a class="btn" href="#gquiz/${sid}~${i}">📝 ${t("Take the topic quiz", "Sagutan ang topic quiz")}</a>`;
+
+    nav.insertAdjacentHTML("beforebegin", `
+      <div class="card lesson-sec" id="tmLesson">
+        <h3>✍ ${t("My lesson for this topic", "Sariling lesson ko sa topic na ito")}</h3>
+        <div id="tmView" class="tm-view"></div>
+        <textarea id="tmEdit" rows="10" hidden placeholder="${t("Write or paste your own lesson, notes or reviewer for this topic…", "Isulat o i-paste ang sariling lesson, notes o reviewer mo sa topic na ito…")}"></textarea>
+        <div class="qa-btns">
+          <button class="btn ghost" id="tmEditBtn">✏️ ${t("Write / edit", "Isulat / i-edit")}</button>
+          <button class="btn" id="tmSave" hidden>💾 ${t("Save", "I-save")}</button>
+          <button class="btn ghost" id="tmCancel" hidden>${t("Cancel", "Kanselahin")}</button>
+        </div>
+      </div>
+      <div class="card lesson-sec" id="tmQs">
+        <h3>❓ ${t("My questions for this topic", "Mga tanong ko sa topic na ito")} (<span id="tmCount">0</span>)</h3>
+        <div id="tmList"></div>
+        <details id="tmAdd"><summary class="btn ghost">➕ ${t("Add a question", "Magdagdag ng tanong")}</summary>
+          <div class="field"><label>${t("Question", "Tanong")}</label><textarea id="tmQ" rows="2"></textarea></div>
+          <div class="field"><label>${t("Answer", "Sagot")}</label><textarea id="tmA" rows="2"></textarea></div>
+          <div class="qa-btns"><button class="btn" id="tmAddBtn">💾 ${t("Save question", "I-save ang tanong")}</button>
+          <button class="btn ghost" id="tmCheck">🔍 ${t("Check answer in handouts", "I-check ang sagot sa handouts")}</button></div>
+          <div id="tmCheckBox"></div>
+        </details>
+      </div>
+      <div class="card lesson-sec tm-go">
+        <h3>✅ ${t("Done reading? Answer the questions now.", "Tapos nang magbasa? Sagutan na ang mga tanong.")}</h3>
+        <div class="qa-btns" id="tmGoBtns"></div>
+        <div id="tmPlay"></div>
+      </div>`);
+
+    const renderLesson = () => {
+      const txt = myLessons[key] || "";
+      $("#tmView").innerHTML = txt ? esc(txt) : `<p class="empty">${t("No lesson yet. Tap \"Write / edit\" to add your own.", "Wala pang lesson. Pindutin ang \"Isulat / i-edit\" para magdagdag.")}</p>`;
+    };
+    const editMode = (on) => {
+      $("#tmEdit").hidden = !on; $("#tmView").hidden = on;
+      $("#tmSave").hidden = $("#tmCancel").hidden = !on; $("#tmEditBtn").hidden = on;
+      if (on) { $("#tmEdit").value = myLessons[key] || ""; $("#tmEdit").focus(); }
+    };
+    $("#tmEditBtn").onclick = () => editMode(true);
+    $("#tmCancel").onclick = () => editMode(false);
+    $("#tmSave").onclick = () => {
+      const v = $("#tmEdit").value.trim();
+      if (v) myLessons[key] = v; else delete myLessons[key];
+      store.set("mylesson", myLessons); editMode(false); renderLesson();
+      toast(t("Lesson saved.", "Na-save ang lesson."), 2000);
+    };
+
+    const renderQs = () => {
+      const mine = topicItems(key);
+      $("#tmCount").textContent = mine.length;
+      $("#tmList").innerHTML = mine.length ? `<ol class="tm-qlist">${mine.map((it) => `
+        <li data-id="${it.id}"><span>${esc(it.q)}</span>
+          <button class="chip" data-act="show">👁 ${t("Answer", "Sagot")}</button>
+          <button class="chip" data-act="del" aria-label="${t("Delete", "Burahin")}">🗑</button>
+          <div class="tm-ans" hidden>${esc(it.a)}</div></li>`).join("")}</ol>`
+        : `<p class="empty">${t("No questions yet. Add some below.", "Wala pang tanong. Magdagdag sa ibaba.")}</p>`;
+      $("#tmGoBtns").innerHTML = (mine.length ? `<button class="btn" id="tmStart">▶ ${t("Answer my questions", "Sagutan ang mga tanong ko")} (${mine.length})</button>` : "") + quizLink;
+      if (mine.length) $("#tmStart").onclick = () => practise($("#tmPlay"), mine, `<div class="qa-btns">${quizLink}${nextTopic}</div>`);
+    };
+    $("#tmList").onclick = (e) => {
+      const b = e.target.closest("[data-act]"); if (!b) return;
+      const li = b.closest("li"), it = items.find((x) => x.id === li.dataset.id); if (!it) return;
+      if (b.dataset.act === "show") li.querySelector(".tm-ans").hidden ^= 1;
+      else if (confirm(t("Delete this question?", "Burahin ang tanong na ito?"))) { items = items.filter((x) => x !== it); save(); renderQs(); }
+    };
+    $("#tmAddBtn").onclick = () => {
+      const q = $("#tmQ").value.trim(), a = $("#tmA").value.trim();
+      if (!q || !a) { toast(t("Write both a question and an answer.", "Isulat ang tanong at ang sagot.")); return; }
+      items.unshift({ id: newId(), q, a, topic: label, tkey: key, ts: Date.now() });
+      save(); $("#tmQ").value = $("#tmA").value = ""; $("#tmCheckBox").innerHTML = ""; $("#tmQ").focus(); renderQs();
+      toast(t("Question saved.", "Na-save ang tanong."), 2000);
+    };
+    $("#tmCheck").onclick = () => {
+      if (!$("#tmQ").value.trim()) { toast(t("Write the question first.", "Isulat muna ang tanong.")); return; }
+      $("#tmCheckBox").innerHTML = resultHTML(check($("#tmQ").value + " " + name, $("#tmA").value));
+    };
+    renderLesson(); renderQs();
+  };
+
+  // Subject page: show how many of my own questions / a lesson each topic has.
+  const _topicList = topicList;
+  topicList = function (s) {
+    return _topicList(s).replace(/<a class="tlink" href="#lesson\/([\w-]+)~(\d+)"([^>]*)>([\s\S]*?)<\/a>/g, (m, sid, i, rest, txt) => {
+      const sub = subjById[sid], key = sub ? `${sid}|${sub.topics[+i]}` : "";
+      const n = items.filter((x) => x.tkey === key).length, l = !!myLessons[key];
+      return m + (n || l ? ` <span class="tm-badge" title="${t("My lesson / questions", "Sariling lesson / tanong")}">${l ? "✍" : ""}${n ? "❓" + n : ""}</span>` : "");
+    });
+  };
+
   // ---------- page ----------
   views.myqa = () => `<h1>✍ ${t("My Q&A", "My Q&A")}</h1>
     <p class="lead">${t("Make your own questions and answers, practise them, and check each answer against CivilHub's handouts and lessons.",
@@ -224,40 +379,9 @@
       }
     };
 
-    // Practice: one question at a time, type an answer, then compare with your saved answer and the source.
     $("#qaPractice").onclick = () => {
       if (!items.length) { toast(t("Save some questions first.", "Mag-save muna ng mga tanong.")); return; }
-      const deck = [...items].sort(() => Math.random() - 0.5);
-      let i = 0, right = 0;
-      const play = $("#qaPlay");
-      const show = () => {
-        if (i >= deck.length) {
-          play.innerHTML = `<div class="card"><h3>🏁 ${t("Done!", "Tapos!")} ${right}/${deck.length} ${t("marked correct", "minarkahang tama")}</h3>
-            <button class="btn ghost" id="qaClose">${t("Close", "Isara")}</button></div>`;
-          $("#qaClose").onclick = () => (play.innerHTML = "");
-          return;
-        }
-        const it = deck[i];
-        play.innerHTML = `<div class="card qa-play">
-          <div class="meta">${i + 1} / ${deck.length}${it.topic ? " · " + esc(it.topic) : ""}</div>
-          <h3>❓ ${esc(it.q)}</h3>
-          <textarea id="qaTry" rows="2" placeholder="${t("Type your answer…", "I-type ang sagot mo…")}"></textarea>
-          <div class="qa-btns"><button class="btn" id="qaReveal">${t("Show answer", "Ipakita ang sagot")}</button></div>
-          <div id="qaAns"></div></div>`;
-        $("#qaReveal").onclick = () => {
-          $("#qaAns").innerHTML = `<p><b>${t("Your saved answer", "Naka-save na sagot")}:</b> ${esc(it.a)}</p>
-            <div class="qa-btns">
-              <button class="btn" id="qaRight">✅ ${t("I got it", "Tama ako")}</button>
-              <button class="btn ghost" id="qaWrong">❌ ${t("I missed it", "Mali ako")}</button>
-              <button class="btn ghost" id="qaSrc">🔍 ${t("Check in handouts", "I-check sa handouts")}</button>
-            </div><div id="qaSrcBox"></div>`;
-          $("#qaRight").onclick = () => { right++; i++; show(); };
-          $("#qaWrong").onclick = () => { i++; show(); };
-          $("#qaSrc").onclick = () => ($("#qaSrcBox").innerHTML = resultHTML(check(it.q, it.a)));
-        };
-        play.scrollIntoView({ behavior: "smooth", block: "start" });
-      };
-      show();
+      practise($("#qaPlay"), items);
     };
 
     list();

@@ -189,8 +189,9 @@
 
   // ---------- housekeeping: remove saved data the app no longer shows ----------
   // Runs once per app start. Never touches notes, saved pages or history.
+  // Every key the app saves must be listed here, or it is deleted on the next start.
   (function cleanStorage() {
-    const KNOWN = new Set(["cards", "done", "examDate", "hwsplit", "customSel", "pxCfg", "lang", "lastBackup", "mockRun", "mocks", "notes", "notesHist", "notesTab", "pages",
+    const KNOWN = new Set(["cards", "done", "examDate", "hwsplit", "customSel", "pxCfg", "lang", "lastBackup", "mockRun", "mocks", "mylesson", "myqa", "notes", "notesHist", "notesTab", "pages",
       "paper", "paperAuto", "paperInk", "paperPageId", "qbest", "sgrade", "stars", "tgrade", "theme"]);
     try {
       Object.keys(localStorage).filter((k) => k.startsWith("civilhub:") && !KNOWN.has(k.slice(9))).forEach((k) => localStorage.removeItem(k));
