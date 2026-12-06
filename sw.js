@@ -1,6 +1,6 @@
 // CivilHub service worker — makes the whole app work offline.
 // Bump VERSION whenever you change any app file, so phones download the new version.
-const VERSION = "civilhub-v58";
+const VERSION = "civilhub-v59";
 
 const APP_FILES = [
   "./",

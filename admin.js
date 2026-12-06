@@ -12,6 +12,7 @@
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "myqa", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v59", "2026-12-07", "Admin code changed.", "Napalitan ang admin code."],
     ["v58", "2026-12-05", "More reliable updates: a new version always downloads complete, and an update you skipped is applied the next time you open the app. New Repair app button (Install App page) and an automatic Repair prompt if the app does not load. Saved data is kept.", "Mas maaasahang update: laging buo ang na-download na bagong version, at kusang ina-apply ang update na nilaktawan mo sa susunod na buksan ang app. Bagong Repair app button (Install App page) at kusang Repair prompt kapag hindi nag-load ang app. Hindi nabubura ang saved data."],
     ["v57", "2026-12-05", "Every topic page now has My lesson (write your own lesson or reviewer) and My questions for that topic. After reading, tap Answer my questions to go straight to the questions, then the topic quiz. Fixed: My Q&A questions were deleted when the app restarted.", "May My lesson (sariling lesson o reviewer) at My questions na ang bawat topic page. Pagkatapos magbasa, pindutin ang Answer my questions para diretso sa mga tanong, tapos sa topic quiz. Naayos: nabubura ang mga tanong sa My Q&A kapag binuksan ulit ang app."],
     ["v56", "2026-12-05", "Search now finds text inside lessons and handouts. My Q&A checks table answers more strictly (e.g. Eurocode vs NSCP column, Class A vs Class P concrete).", "Nahahanap na ng Search ang laman ng lessons at handouts. Mas istrikto na ang My Q&A sa mga sagot mula sa table (hal. Eurocode vs NSCP, Class A vs Class P na concrete)."],
@@ -36,7 +37,7 @@
   ];
   let period = "week", timer = null;
   // SHA-256 of the 6-digit admin code (the code itself is not stored in the app).
-  const ADMIN_HASH = "e1b42516ad67fbbed528a7756b8bc4284e0a19439b205f2795f08526acd42533";
+  const ADMIN_HASH = "2c907490fb5e34567060be7333b370426cf80bdde002a02a185593e25d22cf0a";
   const unlocked = () => sessionStorage.getItem("civilhub:admin") === ADMIN_HASH && !!ADMIN_HASH;
   const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
   let wrong = 0, waitUntil = 0;
