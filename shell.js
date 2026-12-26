@@ -67,7 +67,6 @@
       ["tracker", "tracker", "green", "Study Tracker", "Study Tracker", "Check off topics as you finish them.", "I-check ang topics na tapos mo na.", () => `${overallProgress().pct}% done`],
       ["grades", "grades", "amber", "Grades", "Grades", "Your subject and topic grades.", "Ang grades mo kada subject at topic.", null],
       ["mynotes", "mynotes", "violet", "My Notes", "My Notes", "Your notes, saved pages and backup.", "Ang notes, saved pages at backup mo.", null],
-      ["install", "install", "teal", "Install App", "I-install ang App", "Phone, tablet or laptop — works offline.", "Phone, tablet o laptop — gumagana offline.", null],
     ] },
   ];
   const TAB_OF = { home: "home", search: "home", notFound: "home", learn: "learn", subjects: "learn", subject: "learn", books: "learn", lesson: "learn", handout: "learn",
@@ -93,6 +92,17 @@
   views.train = () => hub(tab("train"));
   views.tools = () => hub(tab("tools"));
 
+  // ---------- text size + back to top ----------
+  const textSize = () => { try { return localStorage.getItem("civilhub:textSize") || "normal"; } catch { return "normal"; } };
+  const applyTextSize = (v) => { document.documentElement.dataset.size = v; };
+  applyTextSize(textSize());
+  const toTop = document.createElement("button");
+  toTop.type = "button"; toTop.className = "to-top no-print"; toTop.textContent = "↑"; toTop.hidden = true;
+  toTop.setAttribute("aria-label", "Back to top");
+  toTop.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  document.body.appendChild(toTop);
+  addEventListener("scroll", () => { toTop.hidden = scrollY < 900; }, { passive: true });
+
   // ---------- Me: hub + Settings ----------
   const seg = (attr, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" class="${v === cur ? "on" : ""}" ${attr}="${v}" aria-pressed="${v === cur}">${l}</button>`).join("")}</div>`;
   const row = (icon, title, desc, ctl) => `<div class="set-row"><span class="tile tone-slate">${ico(icon)}</span><div class="set-txt"><b>${title}</b>${desc ? `<small>${desc}</small>` : ""}</div><div class="set-ctl">${ctl}</div></div>`;
@@ -102,10 +112,7 @@
       <section class="card set-list">
         ${row("globe", t("Language", "Wika"), t("Lessons and menus in English or Filipino.", "Lessons at menu sa English o Filipino."), seg("data-setlang", getLang(), [["en", "English"], ["fil", "Filipino"]]))}
         ${row("moon", t("Appearance", "Itsura"), t("Dark mode is easier on the eyes at night.", "Mas magaan sa mata ang dark mode sa gabi."), seg("data-settheme", theme, [["light", t("Light", "Light")], ["dark", t("Dark", "Dark")]]))}
-        ${row("install", t("Install app", "I-install ang app"), `<a href="#install">${t("How to install · offline status", "Paano mag-install · offline status")}</a>`,
-          `<button class="btn sm" id="installBtn" type="button" hidden><span class="ib-desk">${t("Install app", "I-install")}</span><span class="ib-phone">📲 Add to Home</span></button>`)}
-        ${/; wv\)/.test(navigator.userAgent) ? "" : row("install", t("Android app (APK)", "Android app (APK)"), t("Works offline. Download, open the file, then allow install from this source.", "Gumagana offline. I-download, buksan ang file, tapos payagan ang install mula dito."),
-          `<a class="btn sm" href="civilhub.apk" download>${t("Download", "I-download")}</a>`)}
+        ${row("glossary", t("Text size", "Laki ng letra"), t("Bigger text for easier reading.", "Mas malaking letra para madaling basahin."), seg("data-setsize", textSize(), [["normal", t("Normal", "Normal")], ["large", t("Large", "Malaki")], ["xl", t("Extra", "Sobra")]]))}
         ${row("info", t("App version", "Version ng app"), `<span id="appInfo"></span>`, `<span class="pill" id="setVer">…</span>`)}
         ${row("repair", t("Repair app", "I-repair ang app"), t("Pages look old or broken? Download a fresh copy. Your notes, grades and questions are kept.", "Luma o sira ang pages? Mag-download ng bagong kopya. Hindi mabubura ang notes, grades at tanong mo."),
           `<button class="btn ghost sm" id="setRepair" type="button">${t("Repair", "I-repair")}</button>`)}
@@ -119,7 +126,7 @@
   EXTRA_INIT.me = () => {
     $$("[data-setlang]").forEach((b) => b.onclick = () => setLang(b.dataset.setlang));
     $$("[data-settheme]").forEach((b) => b.onclick = () => { applyTheme(b.dataset.settheme); $$("[data-settheme]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
-    if (window.syncInstallBtn) syncInstallBtn();
+    $$("[data-setsize]").forEach((b) => b.onclick = () => { const v = b.dataset.setsize; try { localStorage.setItem("civilhub:textSize", v); } catch {} applyTextSize(v); $$("[data-setsize]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     if (window.drawAppInfo) drawAppInfo();
     const ver = $("#setVer");
     if (ver && "caches" in window) caches.keys().then((k) => {
@@ -168,7 +175,7 @@
   const QUICK = [["practice", "train", "blue", "Practice", "Practice"], ["quiz", "quiz", "violet", "Board Quiz", "Board Quiz"], ["mock", "mock", "rose", "Mock Exam", "Mock Exam"],
     ["flash", "flash", "amber", "Flashcards", "Flashcards"], ["formulas", "formulas", "violet", "Formulas", "Formulas"], ["calculators", "calculators", "teal", "Calculators", "Calculators"],
     ["tracker", "tracker", "green", "Tracker", "Tracker"], ["exams", "exams", "blue", "Exams", "Exams"], ["codes", "codes", "rose", "Codes", "Codes"],
-    ["tables", "tables", "amber", "Tables", "Tables"], ["glossary", "glossary", "green", "Glossary", "Glosaryo"], ["install", "install", "teal", "Install", "Install"]];
+    ["tables", "tables", "amber", "Tables", "Tables"], ["glossary", "glossary", "green", "Glossary", "Glosaryo"]];
   views.home = () => {
     const op = overallProgress(), c = continueTarget(), st = streak();
     const hr = new Date().getHours();

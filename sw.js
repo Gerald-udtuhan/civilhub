@@ -1,6 +1,6 @@
 // CivilHub service worker — makes the whole app work offline.
 // Bump VERSION whenever you change any app file, so phones download the new version.
-const VERSION = "civilhub-v62";
+const VERSION = "civilhub-v63";
 
 const APP_FILES = [
   "./",
@@ -107,6 +107,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (/\.apk$|apk-version\.txt$/.test(url.pathname)) return;
 
   // Page navigations: serve the cached app shell so it opens offline.
   if (req.mode === "navigate") {

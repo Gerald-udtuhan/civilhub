@@ -170,7 +170,6 @@ views.home = () => {
   const card = `<section class="card countdown"><h3>🎯 ${t("Board exam countdown", "Countdown sa board exam")}</h3>
     <p id="cdMsg">${msg}</p><label>${t("Exam date", "Petsa ng exam")} <input type="date" id="examDate" value="${esc(d)}"></label></section>`;
   return _homeRef().replace(`<div class="quick">`, card + `<div class="quick">
-        <a class="card" href="#install"><h3>📲 ${t("Install the app", "I-install ang app")}</h3><p>${t("Phone, tablet or laptop — works offline.", "Phone, tablet o laptop — gumagana offline.")}</p></a>
         <a class="card" href="#tables"><h3>📋 ${t("Reference Tables", "Reference Tables")}</h3><p>${t("Rebar, cover, φ, Manning n, C, mixes.", "Rebar, cover, φ, Manning n, C, mixes.")}</p></a>
         <a class="card" href="#glossary"><h3>📚 ${t("CE Glossary", "Glosaryo ng CE")}</h3><p>${t("Terms in English and Filipino.", "Mga termino sa English at Filipino.")}</p></a>`);
 };
