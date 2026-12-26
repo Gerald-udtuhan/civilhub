@@ -9,7 +9,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1d4ed8">
+  <meta name="theme-color" content="#ffffff">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="CivilHub">
@@ -26,54 +26,36 @@
 </head>
 <body>
   <header class="topbar">
-    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
-    <a class="brand" href="#home"><span class="logo">⌂</span> CivilHub</a>
+    <button class="icon-btn tb-back" id="backBtn" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="brand" href="#home"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V10l7-5 7 5v10M9 20v-6h6v6"/></svg></span><span class="brand-name">CivilHub</span></a>
+    <div class="tb-title" id="pageTitle"></div>
     <div class="search-wrap">
+      <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
       <input id="globalSearch" type="search" placeholder="Search formulas, topics, notes…" autocomplete="off">
-      <button class="search-close" id="searchClose" aria-label="Close search">✕</button>
+      <button class="icon-btn search-close" id="searchClose" type="button" aria-label="Close search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <button class="search-btn" id="searchBtn" aria-label="Search">🔍</button>
-    <span class="net-pill" id="netStatus" hidden>● Offline</span>
-    <button class="install-btn" id="installBtn" hidden><span class="ib-desk">⬇ Install</span><span class="ib-phone">📲 Add to Home</span></button>
-    <button class="lang-btn" id="langBtn" title="Language / Wika">EN | FIL</button>
-    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">◐</button>
+    <span class="net-pill" id="netStatus" hidden>Offline</span>
+    <button class="icon-btn search-btn" id="searchBtn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg></button>
   </header>
 
-  <aside class="sidebar" id="sidebar">
-    <nav>
-      <a href="#home" data-nav="home">🏠 Home</a>
-      <a href="#subjects" data-nav="subjects">📚 Subjects, Notes & Resources</a>
-      <a href="#formulas" data-nav="formulas">📐 Formula Bank</a>
-      <a href="#scratch" data-nav="scratch">🖩 Calculator & Paper</a>
-      <a href="#calculators" data-nav="calculators">🧮 CE Calculators</a>
-      <a href="#tables" data-nav="tables">📋 Reference Tables</a>
-      <a href="#glossary" data-nav="glossary">📚 CE Glossary</a>
-      <a href="#install" data-nav="install">📲 Install App</a>
-      <a href="#practice" data-nav="practice">🎯 Practice: Quiz & Exam</a>
-      <a href="#quiz" data-nav="quiz">📝 Board Exam Quiz</a>
-      <a href="#mock" data-nav="mock">⏱ Mock Board Exam</a>
-      <a href="#flash" data-nav="flash">🃏 Flashcards</a>
-      <a href="#myqa" data-nav="myqa">✍ My Q&A</a>
-      <a href="#exams" data-nav="exams">🎓 Licensure Exams</a>
-      <a href="#codes" data-nav="codes">🌐 Codes & Standards</a>
-      <a href="#tracker" data-nav="tracker">✅ Study Tracker</a>
-      <a href="#grades" data-nav="grades">🏅 Grades</a>
-      <a href="#mynotes" data-nav="mynotes">🗒 My Notes</a>
-    </nav>
-    <div class="side-foot app-info" id="appInfo"></div>
-    <p class="side-foot">Study aid only. Always verify design values with the NSCP and your instructors.</p>
-  </aside>
+  <!-- Desktop: left rail. Phone: bottom tabs. shell.js adds each tab's pages under the active tab in the rail. -->
+  <nav class="rail" id="rail" aria-label="Main">
+      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+      <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Learn</span></a>
+      <a href="#train" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01"/></svg><span>Practice</span></a>
+      <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg><span>Tools</span></a>
+      <a href="#me" data-tab="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg><span>Me</span></a>
+    <div class="rail-sub" id="railSub"></div>
+  </nav>
 
-  <div class="side-backdrop" id="sideBackdrop"></div>
   <main id="app" class="main"></main>
 
-  <!-- Phone mode: app-style bottom navigation (shown on small screens only) -->
-  <nav class="bottom-nav" id="bottomNav">
-    <a href="#home" data-nav="home"><span>🏠</span>Home</a>
-    <a href="#subjects" data-nav="subjects"><span>📚</span>Subjects</a>
-    <a href="#formulas" data-nav="formulas"><span>📐</span>Formulas</a>
-    <a href="#scratch" data-nav="scratch"><span>🖩</span>Calc</a>
-    <button type="button" id="moreBtn"><span>☰</span>More</button>
+  <nav class="bottom-nav" id="bottomNav" aria-label="Main">
+      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+      <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Learn</span></a>
+      <a href="#train" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01"/></svg><span>Practice</span></a>
+      <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg><span>Tools</span></a>
+      <a href="#me" data-tab="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg><span>Me</span></a>
   </nav>
 
   <div class="toast" id="toast" hidden></div>
@@ -144,6 +126,7 @@
   <script src="calcs2.js"></script>
   <script src="ref.js"></script>
   <script src="admin.js"></script>
+  <script src="shell.js"></script>
   <script src="stats.js"></script>
   <!-- Load watchdog: if the app has not drawn anything after 8 s (e.g. a broken offline copy), offer a one-tap repair.
        Plain old JavaScript on purpose, so it still runs when the app's own scripts fail. Saved data is kept. -->

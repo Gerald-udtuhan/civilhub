@@ -293,7 +293,7 @@ const views = {
 
 function subjectCard(s) {
   const p = subjectProgress(s);
-  return `<a class="card" href="#subject/${s.id}">
+  return `<a class="card subj-card" href="#subject/${s.id}">
     <span class="icon" style="background:${s.color}">${s.icon}</span>
     <h3>${esc(s.name)}</h3><p>${esc(sDesc(s))}</p>
     <div class="meta">${s.topics.length} topics · ${s.formulas.length} formulas · ${p.pct}% done</div>
@@ -624,9 +624,6 @@ function route() {
   app.innerHTML = html;
   window.scrollTo(0, 0);
 
-  const navKey = ["subject", "lesson", "books", "handout"].includes(name) ? "subjects" : name;
-  $$("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
-  $("#sidebar").classList.remove("open");
 
   // page-specific wiring
   if (name === "formulas") {
@@ -695,6 +692,7 @@ function route() {
   });
   if (window.EXTRA_INIT && EXTRA_INIT[name]) EXTRA_INIT[name](arg);
   renderMath(); bindStars();
+  if (window.afterRoute) afterRoute(name, arg);   // shell.js: tabs, title, back button
 }
 
 // ---------- global UI ----------
@@ -703,24 +701,22 @@ $("#globalSearch").addEventListener("input", (e) => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => { location.hash = "search?q=" + encodeURIComponent(e.target.value); }, 250);
 });
-// Phone mode: search opens over the top bar.
-$("#searchBtn").onclick = () => { $(".topbar").classList.add("searching"); $("#globalSearch").focus(); };
-$("#searchClose").onclick = () => { $(".topbar").classList.remove("searching"); $("#globalSearch").value = ""; };
-const toggleMenu = (force) => {
-  const open = $("#sidebar").classList.toggle("open", force);
-  $("#sideBackdrop").classList.toggle("show", open);
+// Search opens over the top bar (phone) or sits in it (desktop).
+const openSearch = () => { $(".topbar").classList.add("searching"); $("#globalSearch").focus(); };
+const closeSearch = () => { $(".topbar").classList.remove("searching"); $("#globalSearch").value = ""; };
+$("#searchBtn").onclick = openSearch;
+$("#searchClose").onclick = closeSearch;
+window.openSearch = openSearch;
+// Theme and language: set from Me › Settings (shell.js).
+const applyTheme = (t) => {
+  document.documentElement.dataset.theme = t; store.set("theme", t);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0b1120" : "#ffffff";
 };
-$("#menuBtn").onclick = () => toggleMenu();
-$("#moreBtn").onclick = () => toggleMenu();
-$("#sideBackdrop").onclick = () => toggleMenu(false);
-window.addEventListener("hashchange", () => toggleMenu(false));
-const applyTheme = (t) => { document.documentElement.dataset.theme = t; store.set("theme", t); };
 applyTheme(store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-const langBtn = $("#langBtn");
-const drawLang = () => { langBtn.innerHTML = getLang() === "fil" ? "<span>EN</span> | <b>FIL</b>" : "<b>EN</b> | <span>FIL</span>"; document.documentElement.lang = getLang() === "fil" ? "fil" : "en"; };
-langBtn.onclick = () => { store.set("lang", getLang() === "fil" ? "en" : "fil"); drawLang(); route(); };
+const drawLang = () => { document.documentElement.lang = getLang() === "fil" ? "fil" : "en"; };
+const setLang = (l) => { store.set("lang", l === "fil" ? "fil" : "en"); drawLang(); route(); };
+window.applyTheme = applyTheme; window.setLang = setLang;
 drawLang();
-$("#themeBtn").onclick =() => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
 window.addEventListener("hashchange", route);
 // Wait for every script (extras.js adds pages and features) before the first draw.
@@ -748,7 +744,10 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 // on laptops only when the browser offers its install prompt.
 const phoneMQ = matchMedia("(max-width: 860px)");
 let a2hsDone = false;
-const syncInstallBtn = () => { $("#installBtn").hidden = a2hsDone || isStandalone() || !(installEvent || phoneMQ.matches); };
+// Inside the Android APK (a WebView) the app is already installed, so the button stays hidden there.
+const inWebView = /; wv\)/.test(navigator.userAgent);
+const syncInstallBtn = () => { const b = $("#installBtn"); if (b) b.hidden = inWebView || a2hsDone || isStandalone() || !(installEvent || phoneMQ.matches); };
+window.syncInstallBtn = syncInstallBtn;
 phoneMQ.addEventListener ? phoneMQ.addEventListener("change", syncInstallBtn) : phoneMQ.addListener(syncInstallBtn);
 syncInstallBtn();
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; syncInstallBtn(); });
@@ -786,7 +785,9 @@ function showA2hsSheet() {
   el.onclick = (e) => { if (e.target === el) close(); };
   $("#a2hsOk").onclick = close; $("#a2hsMore").onclick = close;
 }
-$("#installBtn").onclick = async () => {
+// The button is drawn on Me › Settings, so its click is handled here for whenever it exists.
+document.addEventListener("click", (e) => { if (e.target.closest("#installBtn")) doInstall(); });
+async function doInstall() {
   if (installEvent) {
     installEvent.prompt();
     await installEvent.userChoice;
@@ -802,14 +803,17 @@ $("#installBtn").onclick = async () => {
     return;
   }
   showA2hsSheet();   // iPhone/iPad or desktop without a prompt: Apple allows no install button, so show the 2 taps
-};
+}
 window.addEventListener("appinstalled", () => { a2hsDone = true; syncInstallBtn(); toast(t("✔ CivilHub installed! Open it from your home screen.", "✔ Na-install na ang CivilHub! Buksan sa home screen."), 4000); });
 
 // App status in the menu (incl. iPhone instructions — iOS has no install button)
 function drawAppInfo(ready) {
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  $("#appInfo").innerHTML = `
-    <b>📱 ${isStandalone() ? t("Running as an app", "Naka-install bilang app") : t("Web app", "Web app")}</b><br>
+  if (ready != null) drawAppInfo.ready = ready;
+  ready = !!drawAppInfo.ready;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), box = $("#appInfo");
+  if (!box) return;
+  box.innerHTML = `
+    <b>${isStandalone() || inWebView ? t("Running as an app", "Naka-install bilang app") : t("Web app", "Web app")}</b><br>
     ${ready ? t("✔ Ready to use offline", "✔ Pwede nang gamitin offline") : t("Preparing offline mode…", "Inihahanda ang offline mode…")}
     ${!isStandalone() && ios ? `<br>${t("iPhone: tap Share → “Add to Home Screen”.", "iPhone: pindutin ang Share → “Add to Home Screen”.")}` : ""}`;
 }

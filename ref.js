@@ -250,7 +250,7 @@ views.install = () => {
       ${secure && !installed ? `<br><button class="btn install-big" id="installNow">⬇ ${t("Install CivilHub", "I-install ang CivilHub")}</button>
       <p class="meta hidden" id="installHelp"></p>` : ""}</div>
     ${step("🤖", "Android (Chrome)", [t("Open CivilHub in Chrome.", "Buksan ang CivilHub sa Chrome."),
-      t("Tap <b>Install</b> in the top bar, or the ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>.", "Pindutin ang <b>Install</b> sa itaas, o ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>."),
+      t("Tap <b>Install app</b> in Me › Settings, or the ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>.", "Pindutin ang <b>Install app</b> sa Me › Settings, o ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>."),
       t("Open it once while online so every page is saved. After that it works offline.", "Buksan ito minsan habang may internet para ma-save lahat. Pagkatapos, gagana na offline.")], android && !opera)}
     ${step("🎮", t("Phone with Opera / Opera GX", "Phone na Opera / Opera GX"), [t("Open CivilHub in Opera GX.", "Buksan ang CivilHub sa Opera GX."),
       t("Tap the <b>menu</b> button (the GX / ☰ icon at the bottom, or ⋮ at the top) → <b>Add to…</b> → <b>Home screen</b> (or <b>Add to Home screen</b>) → <b>Add</b>.", "Pindutin ang <b>menu</b> (ang GX / ☰ icon sa ibaba, o ⋮ sa itaas) → <b>Add to…</b> → <b>Home screen</b> (o <b>Add to Home screen</b>) → <b>Add</b>."),
@@ -293,7 +293,7 @@ EXTRA_INIT.install = async () => {
     if (installEvent) {
       installEvent.prompt();
       const choice = await installEvent.userChoice;
-      installEvent = null; $("#installBtn").hidden = true;
+      installEvent = null; { const ib = $("#installBtn"); if (ib) ib.hidden = true; }
       if (choice.outcome === "accepted") { b.disabled = true; b.textContent = t("✔ Installed", "✔ Na-install na"); }
       return;
     }

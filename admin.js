@@ -12,6 +12,7 @@
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "myqa", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v61", "2026-12-26", "New cleaner design with 5 tabs; nothing removed.", "Bagong mas malinis na disenyo na may 5 tab; walang tinanggal."],
     ["v60", "2026-12-07", "Shorter update history.", "Pinaikling update history."],
     ["v59", "2026-12-07", "Admin code changed.", "Napalitan ang admin code."],
     ["v58", "2026-12-05", "More reliable updates and a Repair app button.", "Mas maayos na update at may Repair app button."],
