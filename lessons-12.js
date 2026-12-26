@@ -357,3 +357,15 @@
     },
   });
 })();
+(function () {
+  const R = String.raw;
+  window.LESSONS = window.LESSONS || {};
+  (LESSONS.fluids = LESSONS.fluids || {})["Hydrodynamics: forces on vanes & bends"] = ["Hydrodynamics finds the force a moving fluid exerts on a plate, vane or pipe bend. It uses the impulse-momentum principle: the net force on the fluid equals the rate of change of its momentum.",
+    ["Pick a control volume and positive x, y directions before writing forces.", "Include pressure forces at both sections of a bend; for a free jet the pressure is atmospheric, so ignore it.", "Moving vane: use the relative velocity V − u.", "The force on the bend or vane is equal and opposite to the force on the fluid."],
+    [R`\sum F=\rho Q\,(V_2-V_1)`, R`F_x=\rho QV(1-\cos\theta),\quad F_y=\rho QV\sin\theta`, R`R_x=p_1A_1-p_2A_2\cos\theta+\rho Q(V_1-V_2\cos\theta),\quad R_y=(p_2A_2+\rho QV_2)\sin\theta`],
+    "Single moving vane: power is maximum at u = V/3. Series of vanes (wheel): u = V/2."];
+  (LESSONS.rcd = LESSONS.rcd || {})["Eccentric & slender columns"] = ["Real columns carry axial load with moment. Capacity is shown by the P–M interaction diagram. Slender columns get extra (second-order) moment from their own deflection.",
+    ["Eccentricity e = M/P. Small e is compression-controlled; large e is tension-controlled.", "Balanced point: concrete strain 0.003 and steel strain fy/Es occur together.", "Tied columns: φ rises from 0.65 to 0.90 as the net tensile strain goes from yield to 0.005.", "Radius of gyration: r = 0.3h (rectangular), 0.25D (circular).", "Slenderness may be neglected if kLu/r ≤ 22 (sway) or ≤ 34 + 12(M1/M2) ≤ 40 (non-sway; M1/M2 negative for single curvature)."],
+    [R`c_b=\frac{600\,d}{600+f_y}`, R`\frac{kL_u}{r}\le 34+12\frac{M_1}{M_2}\le 40`, R`P_c=\frac{\pi^2 (EI)_{eff}}{(kL_u)^2},\qquad \delta_{ns}=\frac{C_m}{1-P_u/(0.75P_c)}\ge 1`, R`C_m=0.6-0.4\frac{M_1}{M_2}`],
+    "If e is smaller than the balanced eccentricity eb, compression controls (P is larger than Pb)."];
+})();

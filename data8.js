@@ -143,3 +143,5 @@
     ],
   });
 })();
+// PRC syllabus gaps (Sept 2025 program): hydrodynamics, eccentric/slender columns.
+[["fluids", "Hydrodynamics: forces on vanes & bends"], ["rcd", "Eccentric & slender columns"]].forEach(([id, tp]) => { const s = SUBJECTS.find((x) => x.id === id); if (s && !s.topics.includes(tp)) s.topics.push(tp); });

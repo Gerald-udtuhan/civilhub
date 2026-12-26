@@ -167,3 +167,19 @@ TQ("transpo", "Pedestrian crossings & walking time", [
   ["Pedestrian level of service is mainly based on", "space per pedestrian and flow rate", "vehicle speed", "pavement thickness", "signal color", "HCM walkway criteria."],
   ["A mid-block crossing should have", "clear sight lines and warning signs", "no markings", "high vehicle speeds", "parked cars at the edge", "Visibility is key."],
 ]);
+TQ("fluids", "Hydrodynamics: forces on vanes & bends", [
+  ["Force of a jet on a stationary plate normal to it (A = 0.01 m², V = 20 m/s, water)", "4 kN", "2 kN", "8 kN", "0.2 kN", "F = ρAV² = 1000(0.01)(400)."],
+  ["The same plate moves away at 5 m/s. The force is", "2.25 kN", "3 kN", "4 kN", "6.25 kN", "F = ρA(V − u)² = 1000(0.01)(15²)."],
+  ["A stationary vane turns that jet through 180°. The force is", "8 kN", "4 kN", "0", "2 kN", "F = ρAV²(1 − cos 180°)."],
+  ["Forces on vanes and pipe bends are found with the", "impulse-momentum principle", "continuity equation alone", "Archimedes' principle", "Manning equation", "ΣF = ρQ(V2 − V1)."],
+  ["A single moving vane delivers maximum power when its speed u equals", "V/3", "V/2", "V", "2V/3", "P is proportional to u(V − u)²."],
+  ["A series of vanes (Pelton-type wheel) delivers maximum power when u equals", "V/2", "V/3", "V", "V/4", "P is proportional to u(V − u)."],
+]);
+TQ("rcd", "Eccentric & slender columns", [
+  ["Balanced neutral axis depth for d = 400 mm and fy = 415 MPa", "236 mm", "164 mm", "200 mm", "276 mm", "cb = 600d/(600 + fy)."],
+  ["Radius of gyration used for a 400 mm square column", "120 mm", "100 mm", "200 mm", "133 mm", "r = 0.3h."],
+  ["kLu = 3.6 m for a 400 mm square column. kLu/r is", "30", "9", "36", "25", "3600/120."],
+  ["A column whose eccentricity is smaller than eb is", "compression-controlled", "tension-controlled", "balanced", "pure flexure", "Concrete crushes before the steel yields."],
+  ["For a sway frame, slenderness may be neglected when kLu/r is at most", "22", "34", "40", "100", "NSCP / ACI limit for sway columns."],
+  ["The curve of axial strength against moment strength is the", "interaction diagram", "stress-strain curve", "influence line", "mass diagram", "P–M interaction."],
+]);
