@@ -829,7 +829,9 @@ window.repairApp = async () => {
   location.replace(location.pathname + "?fresh=" + Date.now());
 };
 
-if ("serviceWorker" in navigator) {
+if (location.hostname === "app.civilhub.local") {
+  drawAppInfo(true);   // Android app: files come from the APK, no offline worker needed
+} else if ("serviceWorker" in navigator) {
   // ---- Updates: a new version downloads in the background, then a popup asks the user ----
   let waitingWorker = null, reloading = false;
   const showUpdatePopup = (worker) => {

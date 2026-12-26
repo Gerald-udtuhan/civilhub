@@ -12,6 +12,7 @@
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "myqa", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v66", "2026-12-26", "The Android app now updates inside the app: tap Update now, then confirm Install. No browser or link.", "Sa loob na ng app nag-a-update ang Android app: pindutin ang Update now, tapos Install. Wala nang browser o link."],
     ["v65", "2026-12-26", "2026 update: new CE board exam order and hours, 2027 exam dates, and the new DOLE safety rules (D.O. 252).", "Update para sa 2026: bagong ayos at oras ng CE board exam, petsa ng 2027 exam, at bagong patakaran ng DOLE sa safety (D.O. 252)."],
     ["v64", "2026-12-26", "New topics: hydrodynamics and eccentric/slender columns.", "Bagong topics: hydrodynamics at eccentric/slender columns."],
     ["v63", "2026-12-26", "Text size setting and back-to-top button. Install options removed.", "May text size setting at back-to-top button na. Inalis ang install options."],
@@ -111,7 +112,8 @@
       };
       return;
     }
-    if ("caches" in window) caches.keys().then((k) => { const v = k.map((x) => (x.match(/v\d+$/) || [])[0]).filter(Boolean).sort((a, b) => +b.slice(1) - +a.slice(1))[0]; const el = $("#admVer"); if (el) el.textContent = v || "—"; }).catch(() => {});
+    if (location.hostname === "app.civilhub.local") fetch("sw.js").then((r) => r.text()).then((s) => { const el = $("#admVer"); if (el) el.textContent = (s.match(/civilhub-(v\d+)/) || [])[1] || "—"; }).catch(() => {});
+    else if ("caches" in window) caches.keys().then((k) => { const v = k.map((x) => (x.match(/v\d+$/) || [])[0]).filter(Boolean).sort((a, b) => +b.slice(1) - +a.slice(1))[0]; const el = $("#admVer"); if (el) el.textContent = v || "—"; }).catch(() => {});
     const out = $("#admOut");
     if (out) out.onclick = () => { sessionStorage.removeItem("civilhub:admin"); route(); };
     const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };

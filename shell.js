@@ -114,6 +114,7 @@
         ${row("moon", t("Appearance", "Itsura"), t("Dark mode is easier on the eyes at night.", "Mas magaan sa mata ang dark mode sa gabi."), seg("data-settheme", theme, [["light", t("Light", "Light")], ["dark", t("Dark", "Dark")]]))}
         ${row("glossary", t("Text size", "Laki ng letra"), t("Bigger text for easier reading.", "Mas malaking letra para madaling basahin."), seg("data-setsize", textSize(), [["normal", t("Normal", "Normal")], ["large", t("Large", "Malaki")], ["xl", t("Extra", "Sobra")]]))}
         ${row("info", t("App version", "Version ng app"), `<span id="appInfo"></span>`, `<span class="pill" id="setVer">…</span>`)}
+        ${location.hostname === "app.civilhub.local" ? row("info", t("App update", "Update ng app"), t("Get the newest version inside the app.", "Kunin ang pinakabago dito mismo sa app."), `<button class="btn sm" id="setUpdate" type="button">${t("Update", "I-update")}</button>`) : ""}
         ${row("repair", t("Repair app", "I-repair ang app"), t("Pages look old or broken? Download a fresh copy. Your notes, grades and questions are kept.", "Luma o sira ang pages? Mag-download ng bagong kopya. Hindi mabubura ang notes, grades at tanong mo."),
           `<button class="btn ghost sm" id="setRepair" type="button">${t("Repair", "I-repair")}</button>`)}
       </section>
@@ -129,11 +130,14 @@
     $$("[data-setsize]").forEach((b) => b.onclick = () => { const v = b.dataset.setsize; try { localStorage.setItem("civilhub:textSize", v); } catch {} applyTextSize(v); $$("[data-setsize]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); });
     if (window.drawAppInfo) drawAppInfo();
     const ver = $("#setVer");
-    if (ver && "caches" in window) caches.keys().then((k) => {
+    if (ver && location.hostname === "app.civilhub.local") fetch("sw.js").then((r) => r.text()).then((s) => { ver.textContent = (s.match(/civilhub-(v\d+)/) || [])[1] || "—"; }).catch(() => {});
+    else if (ver && "caches" in window) caches.keys().then((k) => {
       const v = k.map((x) => (x.match(/v\d+$/) || [])[0]).filter(Boolean).sort((a, b) => +b.slice(1) - +a.slice(1))[0];
       ver.textContent = v || "v61";
     }).catch(() => { ver.textContent = "v61"; });
     else if (ver) ver.textContent = "v61";
+    const ub = $("#setUpdate");
+    if (ub) ub.onclick = () => window.CivilHubNative?.update();
     const rb = $("#setRepair");
     if (rb) rb.onclick = () => {
       if (!navigator.onLine) { toast(t("Connect to the internet first.", "Kumonekta muna sa internet.")); return; }

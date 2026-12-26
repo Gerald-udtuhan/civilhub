@@ -1,6 +1,10 @@
 // CivilHub service worker — makes the whole app work offline.
 // Bump VERSION whenever you change any app file, so phones download the new version.
-const VERSION = "civilhub-v65";
+const VERSION = "civilhub-v66";
+
+// Inside the Android app every file is already in the APK. An offline copy there would keep showing the old
+// version after an app update, so this worker only removes the old copy and itself.
+const IN_APK = self.location.hostname === "app.civilhub.local";
 
 const APP_FILES = [
   "./",
@@ -75,6 +79,7 @@ const APP_FILES = [
 
 // Install: download every app file into the cache.
 self.addEventListener("install", (event) => {
+  if (IN_APK) { self.skipWaiting(); return; }
   // The new version waits; the app shows an "Update now / Later" popup and sends "skipWaiting" when the user agrees.
   // cache: "reload" skips the browser's HTTP cache so a new version never stores old copies of files.
   // "?v=VERSION" also skips GitHub's CDN cache, so a fresh deploy never mixes old and new files in one version.
@@ -88,6 +93,14 @@ self.addEventListener("install", (event) => {
 
 // Activate: delete caches from older versions.
 self.addEventListener("activate", (event) => {
+  if (IN_APK) {
+    event.waitUntil(caches.keys()
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .then(() => self.registration.unregister())
+      .then(() => self.clients.matchAll({ type: "window" }))
+      .then((pages) => { pages.forEach((p) => p.navigate(p.url)); }));
+    return;
+  }
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
@@ -104,7 +117,7 @@ self.addEventListener("message", (event) => {
 // Anything else (e.g. links to MIT OCW) goes to the network as usual.
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET") return;
+  if (IN_APK || req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (/\.apk$|apk-version\.txt$/.test(url.pathname)) return;
