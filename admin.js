@@ -12,6 +12,7 @@
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "myqa", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v65", "2026-12-26", "2026 update: new CE board exam order and hours, 2027 exam dates, and the new DOLE safety rules (D.O. 252).", "Update para sa 2026: bagong ayos at oras ng CE board exam, petsa ng 2027 exam, at bagong patakaran ng DOLE sa safety (D.O. 252)."],
     ["v64", "2026-12-26", "New topics: hydrodynamics and eccentric/slender columns.", "Bagong topics: hydrodynamics at eccentric/slender columns."],
     ["v63", "2026-12-26", "Text size setting and back-to-top button. Install options removed.", "May text size setting at back-to-top button na. Inalis ang install options."],
     ["v62", "2026-12-26", "Android app (APK) download in Me > Settings.", "Pwede nang i-download ang Android app (APK) sa Ako > Settings."],

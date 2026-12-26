@@ -584,11 +584,19 @@ const COMBO_TABLE = [
 const EXAMS = [
   {
     name: "🇵🇭 Civil Engineer Licensure Exam (PRC CELE)", body: "PRC — Board of Civil Engineering",
-    info: ["Computer/paper exam held twice a year (check PRC schedule).", "To pass (RA 544): general average of at least 70%, with no grade below 50% in any subject.", "Weights below are the long-standing format — always check the latest PRC Table of Specifications."],
+    info: [
+      "Held twice a year. New order and time since March 2026 (PRC Board of CE Resolution No. 01, s. 2026):",
+      "Day 1, 8:00 AM to 2:00 PM: Principles of Structural Analysis and Design (75 computation questions).",
+      "Day 2, 8:00 AM to 1:00 PM: Applied Mathematics, Surveying, Transportation & Highway Engineering, Construction Management & Methods.",
+      "Day 2, 2:00 to 6:00 PM: Hydraulics and Principles of Geotechnical Engineering.",
+      "Bring one non-programmable calculator only (PRC Board of CE rule).",
+      "To pass (RA 544): general average of at least 70%, with no grade below 50% in any subject.",
+      "2027 schedule (confirm with PRC): March 1-2 and September 25-26.",
+    ],
     parts: [
-      { name: "Mathematics, Surveying & Transportation Engineering", weight: "35%", subjects: ["math", "stats", "numerical", "physics", "construction", "surveying", "geomatics", "transpo", "pavement", "railairport"] },
-      { name: "Hydraulics & Geotechnical Engineering", weight: "30%", subjects: ["fluids", "hydro", "waterres", "coastal", "geotech", "foundation", "geology"] },
-      { name: "Structural Engineering & Construction", weight: "35%", subjects: ["statics", "dynamics", "strength", "structural", "rcd", "steel", "timber", "prestressed", "earthquake", "bridge", "materials", "methods"] },
+      { name: "Mathematics, Surveying, Transportation & Construction Management (Day 2, morning)", weight: "35%", subjects: ["math", "stats", "numerical", "physics", "construction", "mgmt", "methods", "surveying", "geomatics", "transpo", "pavement", "railairport"] },
+      { name: "Hydraulics & Geotechnical Engineering (Day 2, afternoon)", weight: "30%", subjects: ["fluids", "hydro", "waterres", "coastal", "geotech", "foundation", "geology"] },
+      { name: "Structural Analysis & Design (Day 1)", weight: "35%", subjects: ["statics", "dynamics", "strength", "structural", "rcd", "steel", "timber", "prestressed", "earthquake", "bridge", "materials"] },
     ],
   },
   {

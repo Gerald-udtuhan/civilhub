@@ -215,7 +215,7 @@
   });
 
   EXAMS[0].parts[0].subjects.push("econ");
-  EXAMS[0].parts[2].subjects.push("qs");
+  EXAMS[0].parts[0].subjects.push("qs");
 
   BOOKS.push(
     { subject: "econ", title: "Engineering Economy", author: "Sullivan, Wicks & Koelling", note: "Standard textbook" },
