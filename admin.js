@@ -12,6 +12,7 @@
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "myqa", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v62", "2026-12-26", "Android app (APK) download in Me > Settings.", "Pwede nang i-download ang Android app (APK) sa Ako > Settings."],
     ["v61", "2026-12-26", "New cleaner design with 5 tabs; nothing removed.", "Bagong mas malinis na disenyo na may 5 tab; walang tinanggal."],
     ["v60", "2026-12-07", "Shorter update history.", "Pinaikling update history."],
     ["v59", "2026-12-07", "Admin code changed.", "Napalitan ang admin code."],

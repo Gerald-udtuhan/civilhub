@@ -104,6 +104,8 @@
         ${row("moon", t("Appearance", "Itsura"), t("Dark mode is easier on the eyes at night.", "Mas magaan sa mata ang dark mode sa gabi."), seg("data-settheme", theme, [["light", t("Light", "Light")], ["dark", t("Dark", "Dark")]]))}
         ${row("install", t("Install app", "I-install ang app"), `<a href="#install">${t("How to install · offline status", "Paano mag-install · offline status")}</a>`,
           `<button class="btn sm" id="installBtn" type="button" hidden><span class="ib-desk">${t("Install app", "I-install")}</span><span class="ib-phone">📲 Add to Home</span></button>`)}
+        ${/; wv\)/.test(navigator.userAgent) ? "" : row("install", t("Android app (APK)", "Android app (APK)"), t("Works offline. Download, open the file, then allow install from this source.", "Gumagana offline. I-download, buksan ang file, tapos payagan ang install mula dito."),
+          `<a class="btn sm" href="civilhub.apk" download>${t("Download", "I-download")}</a>`)}
         ${row("info", t("App version", "Version ng app"), `<span id="appInfo"></span>`, `<span class="pill" id="setVer">…</span>`)}
         ${row("repair", t("Repair app", "I-repair ang app"), t("Pages look old or broken? Download a fresh copy. Your notes, grades and questions are kept.", "Luma o sira ang pages? Mag-download ng bagong kopya. Hindi mabubura ang notes, grades at tanong mo."),
           `<button class="btn ghost sm" id="setRepair" type="button">${t("Repair", "I-repair")}</button>`)}
