@@ -12,6 +12,7 @@
   const PAGES = ["home", "subjects", "formulas", "scratch", "calculators", "quiz", "books", "tables", "glossary", "install", "mynotes", "myqa", "tracker"];
   // Update history, newest first. Add one entry for every published version (same number as VERSION in sw.js).
   const UPDATES = [
+    ["v68", "2026-12-26", "Test update: confirms the Android app refreshes in place after tapping Update.", "Test update: pang-check na sa loob lang ng app nagre-refresh pagkapindot ng Update."],
     ["v67", "2026-12-26", "The Android app now updates by itself: tap Update and the new version opens. No link, no install.", "Kusa nang nag-a-update ang Android app: pindutin ang Update at bubukas ang bago. Walang link, walang install."],
     ["v66", "2026-12-26", "The Android app now updates inside the app: tap Update now, then confirm Install. No browser or link.", "Sa loob na ng app nag-a-update ang Android app: pindutin ang Update now, tapos Install. Wala nang browser o link."],
     ["v65", "2026-12-26", "2026 update: new CE board exam order and hours, 2027 exam dates, and the new DOLE safety rules (D.O. 252).", "Update para sa 2026: bagong ayos at oras ng CE board exam, petsa ng 2027 exam, at bagong patakaran ng DOLE sa safety (D.O. 252)."],

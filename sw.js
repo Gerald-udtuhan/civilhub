@@ -1,6 +1,6 @@
 // CivilHub service worker — makes the whole app work offline.
 // Bump VERSION whenever you change any app file, so phones download the new version.
-const VERSION = "civilhub-v67";
+const VERSION = "civilhub-v68";
 
 // Inside the Android app every file is already in the APK. An offline copy there would keep showing the old
 // version after an app update, so this worker only removes the old copy and itself.
