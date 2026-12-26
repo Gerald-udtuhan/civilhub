@@ -892,3 +892,5 @@ if (location.hostname === "app.civilhub.local") {
 }
 // Ask the browser to keep saved notes even when the phone is low on space.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+// Android app: the screen started fine, so keep this downloaded version.
+window.CivilHubNative?.ready?.();
